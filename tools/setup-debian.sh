@@ -259,9 +259,11 @@ if grep -q 'VERSION_CODENAME=trixie' /etc/os-release 2>/dev/null; then
   sudo cp "$SCRIPT_DIR/artifacts/debian-backports.sources" /etc/apt/sources.list.d/
   sudo cp "$SCRIPT_DIR/artifacts/99-prefer-backports" /etc/apt/preferences.d/
   sudo apt update --quiet -qq
-  # Hypercube images are built fresh, so they take backports now.
+  # Hypercube images are built fresh, so they take backports now. full-upgrade can remove a
+  # package whose backport it cannot resolve in one pass (git did), so reinstall the list.
   if [ "$HYPERCUBE" = 1 ]; then
     sudo apt full-upgrade --quiet -qq -y --allow-change-held-packages
+    sudo apt install --quiet -qq -y --allow-change-held-packages "${APT_PACKAGES[@]}"
   fi
 
   if [ "$HYPERCUBE" != 1 ] && [ -f /dev/.container_token ]; then
