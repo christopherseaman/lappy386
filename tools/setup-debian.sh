@@ -25,6 +25,21 @@ echo "Detected architecture: $ARCH"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
+## Host detection. /etc/hypercube marks CLI-only hosts: no GUI apps, ssh server,
+## ChromeOS packages or RDP. Elsewhere, GUI apps and fonts install only on hosts that
+## boot to graphical.target.
+HYPERCUBE=0
+[ -f /etc/hypercube ] && HYPERCUBE=1
+if [ "$HYPERCUBE" = 1 ]; then
+  GUI=0
+  echo "GUI apps: skipped (/etc/hypercube present)"
+elif [ "$(systemctl get-default 2>/dev/null)" != "graphical.target" ]; then
+  GUI=0
+  echo "GUI apps: skipped (default target is not graphical.target)"
+else
+  GUI=1
+fi
+
 ## GPU ACCESS
 getent group render >/dev/null || sudo groupadd render
 sudo usermod -aG render "$(whoami)"
@@ -55,24 +70,29 @@ fi
 ## Package Update and Install
 sudo apt update --quiet -qq
 #sudo apt full-upgrade --quiet -qq -y --allow-change-held-packages
-# CLI packages from artifacts/apt-cli.lst plus the ssh server, desktop fonts, gh
-# (its apt repo is configured here), wget (used for release downloads), rsync
-# (required by Zed for self-updates), and x11-utils (used by the ChromeOS Zed launcher).
-mapfile -t APT_PACKAGES < <(grep -vE '^[[:space:]]*#|^[[:space:]]*$' artifacts/apt-cli.lst)
-APT_PACKAGES+=(gh openssh-server fontconfig fonts-symbola wget rsync x11-utils)
+# CLI packages from artifacts/apt-cli.lst plus gh (its apt repo is configured here),
+# wget (used for release downloads) and rsync (required by Zed for self-updates).
+# Non-hypercube hosts also get the ssh server. GUI hosts also get desktop fonts and
+# x11-utils (used by the ChromeOS Zed launcher).
+mapfile -t APT_PACKAGES < <(grep -vE '^[[:space:]]*#|^[[:space:]]*$' "$SCRIPT_DIR/artifacts/apt-cli.lst")
+APT_PACKAGES+=(gh wget rsync)
+[ "$HYPERCUBE" = 1 ] || APT_PACKAGES+=(openssh-server)
+if [ "$GUI" = 1 ]; then
+  APT_PACKAGES+=(fontconfig fonts-symbola x11-utils)
+fi
 sudo apt install --quiet -qq -y --allow-change-held-packages "${APT_PACKAGES[@]}"
 sudo apt autoremove --quiet -qq -y
 
 ## VM tools (clipboard/resize, host integration)
 if systemd-detect-virt --quiet 2>/dev/null; then
   echo "VM detected, installing guest tools..."
-  sudo apt install --quiet -qq -y --allow-change-held-packages \
-    qemu-guest-agent \
-    spice-vdagent
+  VM_PACKAGES=(qemu-guest-agent)
+  [ "$GUI" = 1 ] && VM_PACKAGES+=(spice-vdagent)
+  sudo apt install --quiet -qq -y --allow-change-held-packages "${VM_PACKAGES[@]}"
 fi
 
 ## Install VS Code if not present
-if ! command -v code &>/dev/null; then
+if [ "$GUI" = 1 ] && ! command -v code &>/dev/null; then
   echo "Installing VS Code..."
   if [[ -n "${CODE_ARCH:-}" ]]; then
     wget -q -O /tmp/vscode.deb "https://code.visualstudio.com/sha/download?build=stable&os=${CODE_ARCH}"
@@ -84,7 +104,7 @@ if ! command -v code &>/dev/null; then
 fi
 
 ## Install Zed editor if not present
-if ! command -v zed &>/dev/null; then
+if [ "$GUI" = 1 ] && ! command -v zed &>/dev/null; then
   echo "Installing Zed editor..."
   curl -f https://zed.dev/install.sh | sh
 fi
@@ -94,7 +114,7 @@ fi
 ## window frame and apply its light/dark appearance. Runs outside the install guard and is
 ## idempotent, so a re-run repairs the launcher entry if the installer or an update
 ## regenerated it.
-if [ -f /dev/.container_token ]; then
+if [ "$GUI" = 1 ] && [ -f /dev/.container_token ]; then
   ZED_DESKTOP="$HOME/.local/share/applications/dev.zed.Zed.desktop"
   ZED_CHROMEOS_LAUNCHER="$HOME/.local/bin/zed-chromeos"
   mkdir -p "$(dirname "$ZED_CHROMEOS_LAUNCHER")"
@@ -108,7 +128,7 @@ if [ -f /dev/.container_token ]; then
 fi
 
 ## Install Ghostty if not present (Debian trixie / Ubuntu via mkasberg/ghostty-ubuntu)
-if ! command -v ghostty &>/dev/null; then
+if [ "$GUI" = 1 ] && ! command -v ghostty &>/dev/null; then
   echo "Installing Ghostty..."
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/mkasberg/ghostty-ubuntu/HEAD/install.sh)"
 
@@ -126,7 +146,7 @@ fi
 
 ## Seed ghostty config on fresh installs only (preserves per-machine tweaks on re-runs)
 GHOSTTY_CONFIG="$HOME/.config/ghostty/config.ghostty"
-if [ ! -f "$GHOSTTY_CONFIG" ]; then
+if [ "$GUI" = 1 ] && [ ! -f "$GHOSTTY_CONFIG" ]; then
   echo "Seeding ghostty config from repo..."
   mkdir -p "$(dirname "$GHOSTTY_CONFIG")"
   cp "$SCRIPT_DIR/../theme/config.ghostty" "$GHOSTTY_CONFIG"
@@ -175,8 +195,10 @@ fi
 # DESKTOP
 # fi
 
-## Firefox from Mozilla apt repo (skip on RPi and ChromeOS)
-if [ -f /etc/rpi-issue ]; then
+## Firefox from Mozilla apt repo (skip on CLI-only hosts, RPi and ChromeOS)
+if [ "$GUI" != 1 ]; then
+  echo "Firefox: skipped (CLI-only host)"
+elif [ -f /etc/rpi-issue ]; then
   echo "Firefox: skipped (Raspberry Pi)"
 elif [ -f /dev/.container_token ]; then
   echo "Firefox: skipped (ChromeOS)"
@@ -218,7 +240,9 @@ for font in FiraCode FiraMono 0xProto; do
     FONTS_NEEDED+=("$font")
   fi
 done
-if [ ${#FONTS_NEEDED[@]} -gt 0 ]; then
+if [ "$GUI" != 1 ]; then
+  echo "Nerd Fonts: skipped (CLI-only host)"
+elif [ ${#FONTS_NEEDED[@]} -gt 0 ]; then
   echo "Installing Nerd Fonts: ${FONTS_NEEDED[*]}..."
   NERD_FONTS_VERSION=$(curl -s https://api.github.com/repos/ryanoasis/nerd-fonts/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
   mkdir -p "$FONT_DIR"
@@ -241,7 +265,7 @@ if grep -q 'VERSION_CODENAME=trixie' /etc/os-release 2>/dev/null; then
   sudo cp "$SCRIPT_DIR/artifacts/99-prefer-backports" /etc/apt/preferences.d/
   sudo apt update --quiet -qq
 
-  if [ -f /dev/.container_token ]; then
+  if [ "$HYPERCUBE" != 1 ] && [ -f /dev/.container_token ]; then
     echo "ChromeOS detected, installing ChromeOS packages..."
     sudo apt install --quiet -qq -y --allow-change-held-packages \
       cros-apt-config \
@@ -261,8 +285,8 @@ if grep -q 'VERSION_CODENAME=trixie' /etc/os-release 2>/dev/null; then
   fi
 fi
 
-## Headless RDP setup (if GDM is installed)
-if dpkg -l gdm3 &>/dev/null; then
+## Headless RDP setup (if GDM is installed, never on hypercube hosts)
+if [ "$HYPERCUBE" != 1 ] && dpkg -l gdm3 &>/dev/null; then
   echo "GDM detected, setting up headless RDP..."
   sudo --preserve-env=RDP_PASSWORD "$SCRIPT_DIR/rdp/setup-headless-rdp.sh" --auto
 
