@@ -30,13 +30,8 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ## boot to graphical.target.
 HYPERCUBE=0
 [ -f /etc/hypercube ] && HYPERCUBE=1
-if [ "$HYPERCUBE" = 1 ]; then
-  GUI=0
-  echo "GUI apps: skipped (/etc/hypercube present)"
-elif [ "$(systemctl get-default 2>/dev/null)" != "graphical.target" ]; then
-  GUI=0
-  echo "GUI apps: skipped (default target is not graphical.target)"
-else
+GUI=0
+if [ "$HYPERCUBE" != 1 ] && [ "$(systemctl get-default 2>/dev/null)" = "graphical.target" ]; then
   GUI=1
 fi
 
@@ -195,15 +190,15 @@ fi
 # DESKTOP
 # fi
 
-## Firefox from Mozilla apt repo (skip on CLI-only hosts, RPi and ChromeOS)
-if [ "$GUI" != 1 ]; then
-  echo "Firefox: skipped (CLI-only host)"
-elif [ -f /etc/rpi-issue ]; then
-  echo "Firefox: skipped (Raspberry Pi)"
-elif [ -f /dev/.container_token ]; then
-  echo "Firefox: skipped (ChromeOS)"
-else
-  "$SCRIPT_DIR/setup-firefox.sh"
+## Firefox from Mozilla apt repo (GUI hosts only; skip on RPi and ChromeOS)
+if [ "$GUI" = 1 ]; then
+  if [ -f /etc/rpi-issue ]; then
+    echo "Firefox: skipped (Raspberry Pi)"
+  elif [ -f /dev/.container_token ]; then
+    echo "Firefox: skipped (ChromeOS)"
+  else
+    "$SCRIPT_DIR/setup-firefox.sh"
+  fi
 fi
 
 # Install or update Neovim from GitHub releases (always ensure latest)
@@ -241,7 +236,7 @@ for font in FiraCode FiraMono 0xProto; do
   fi
 done
 if [ "$GUI" != 1 ]; then
-  echo "Nerd Fonts: skipped (CLI-only host)"
+  : # CLI-only host
 elif [ ${#FONTS_NEEDED[@]} -gt 0 ]; then
   echo "Installing Nerd Fonts: ${FONTS_NEEDED[*]}..."
   NERD_FONTS_VERSION=$(curl -s https://api.github.com/repos/ryanoasis/nerd-fonts/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
