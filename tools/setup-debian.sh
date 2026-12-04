@@ -25,7 +25,7 @@ echo "Detected architecture: $ARCH"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-## Host detection. /etc/hypercube marks CLI-only hosts: no GUI apps, ssh server,
+## Host detection. /etc/hypercube marks CLI-only hosts: no GUI apps, ssh server, VM tools,
 ## ChromeOS packages or RDP. Elsewhere, GUI apps and fonts install only on hosts that
 ## boot to graphical.target.
 HYPERCUBE=0
@@ -79,7 +79,7 @@ sudo apt install --quiet -qq -y --allow-change-held-packages "${APT_PACKAGES[@]}
 sudo apt autoremove --quiet -qq -y
 
 ## VM tools (clipboard/resize, host integration)
-if systemd-detect-virt --quiet 2>/dev/null; then
+if [ "$HYPERCUBE" != 1 ] && systemd-detect-virt --quiet 2>/dev/null; then
   echo "VM detected, installing guest tools..."
   VM_PACKAGES=(qemu-guest-agent)
   [ "$GUI" = 1 ] && VM_PACKAGES+=(spice-vdagent)
@@ -259,6 +259,10 @@ if grep -q 'VERSION_CODENAME=trixie' /etc/os-release 2>/dev/null; then
   sudo cp "$SCRIPT_DIR/artifacts/debian-backports.sources" /etc/apt/sources.list.d/
   sudo cp "$SCRIPT_DIR/artifacts/99-prefer-backports" /etc/apt/preferences.d/
   sudo apt update --quiet -qq
+  # Hypercube images are built fresh, so they take backports now.
+  if [ "$HYPERCUBE" = 1 ]; then
+    sudo apt full-upgrade --quiet -qq -y --allow-change-held-packages
+  fi
 
   if [ "$HYPERCUBE" != 1 ] && [ -f /dev/.container_token ]; then
     echo "ChromeOS detected, installing ChromeOS packages..."

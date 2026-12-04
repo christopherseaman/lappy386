@@ -12,28 +12,30 @@ git config --global --replace-all --bool push.autoSetupRemote true
 git config --global init.defaultBranch main
 git config --global pull.rebase false
 
-## SSH CONFIG
-mkdir -p ~/.ssh
-chmod 0700 ~/.ssh
-cat artifacts/dot-ssh-config >~/.ssh/config
+## SSH CONFIG (hypercube images ship to other people: no keys, config or authorized_keys)
+if [ ! -f /etc/hypercube ]; then
+  mkdir -p ~/.ssh
+  chmod 0700 ~/.ssh
+  cat artifacts/dot-ssh-config >~/.ssh/config
 
-CLIENT_HOSTNAME=$(hostname)
-CLIENT_KEY_PATH="$HOME/.ssh/client_key"
-CLIENT_PUBKEY_PATH="$HOME/.ssh/client_key.pub"
-PUBLIC_KEYS_DIR="artifacts/public_keys"
-mkdir -p "$PUBLIC_KEYS_DIR"
+  CLIENT_HOSTNAME=$(hostname)
+  CLIENT_KEY_PATH="$HOME/.ssh/client_key"
+  CLIENT_PUBKEY_PATH="$HOME/.ssh/client_key.pub"
+  PUBLIC_KEYS_DIR="artifacts/public_keys"
+  mkdir -p "$PUBLIC_KEYS_DIR"
 
-if [ ! -f "$CLIENT_KEY_PATH" ] || [ ! -f "$CLIENT_PUBKEY_PATH" ]; then
-  echo "SSH: creating ed25519 key for $CLIENT_HOSTNAME"
-  ssh-keygen -t ed25519 -f "$CLIENT_KEY_PATH" -N "" -C "$CLIENT_HOSTNAME"
-  cp "$CLIENT_PUBKEY_PATH" "$PUBLIC_KEYS_DIR/$CLIENT_HOSTNAME.pub"
+  if [ ! -f "$CLIENT_KEY_PATH" ] || [ ! -f "$CLIENT_PUBKEY_PATH" ]; then
+    echo "SSH: creating ed25519 key for $CLIENT_HOSTNAME"
+    ssh-keygen -t ed25519 -f "$CLIENT_KEY_PATH" -N "" -C "$CLIENT_HOSTNAME"
+    cp "$CLIENT_PUBKEY_PATH" "$PUBLIC_KEYS_DIR/$CLIENT_HOSTNAME.pub"
+  fi
+
+  : >~/.ssh/authorized_keys
+  for f in "$PUBLIC_KEYS_DIR"/*.pub; do
+    printf '%s\n' "$(<"$f")" >>~/.ssh/authorized_keys
+  done
+  chmod 0600 ~/.ssh/authorized_keys
 fi
-
-: >~/.ssh/authorized_keys
-for f in "$PUBLIC_KEYS_DIR"/*.pub; do
-  printf '%s\n' "$(<"$f")" >>~/.ssh/authorized_keys
-done
-chmod 0600 ~/.ssh/authorized_keys
 
 ## DNS RESOLVER FOR HOME NETWORK
 sudo mkdir -p /etc/resolver
