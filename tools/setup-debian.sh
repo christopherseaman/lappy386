@@ -257,14 +257,13 @@ fi
 if grep -q 'VERSION_CODENAME=trixie' /etc/os-release 2>/dev/null; then
   echo "Trixie detected, enabling backports..."
   sudo cp "$SCRIPT_DIR/artifacts/debian-backports.sources" /etc/apt/sources.list.d/
-  sudo cp "$SCRIPT_DIR/artifacts/99-prefer-backports" /etc/apt/preferences.d/
+  # Backports stay at apt's default priority: install one with `apt install -t trixie-backports`.
+  # Preferring them broke arm64 upgrades, moving arch-all git-man past the arm64 git build.
+  sudo rm -f /etc/apt/preferences.d/99-prefer-backports
   sudo apt update --quiet -qq
-  # Hypercube images are built fresh, so they take backports now. full-upgrade removes a package
-  # whose arm64 backport is missing while its arch-all half moved up (git, git-man), so reinstall
-  # the list and let apt step that half back down.
+  # Hypercube images are built fresh, so they take every stable update now.
   if [ "$HYPERCUBE" = 1 ]; then
     sudo apt full-upgrade --quiet -qq -y --allow-change-held-packages
-    sudo apt install --quiet -qq -y --allow-change-held-packages --allow-downgrades "${APT_PACKAGES[@]}"
   fi
 
   if [ "$HYPERCUBE" != 1 ] && [ -f /dev/.container_token ]; then
