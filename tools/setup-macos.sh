@@ -1,25 +1,20 @@
 #!/bin/bash
 
 ## COPY CONFIGS
-cat artifacts/dot-zshrc >~/.zshrc
 mkdir -p ~/Library/Application\ Support/com.mitchellh.ghostty
 cp artifacts/ghostty.config ~/Library/Application\ Support/com.mitchellh.ghostty/config
 ## HOMEBREW
 if ! command -v brew &>/dev/null; then
-  echo "Homebrew: installing..."
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 else
   brew update --quiet >/dev/null
 fi
 
 ## BREW PACKAGES
-echo "Brew: upgrading packages"
 brew upgrade --quiet >/dev/null
 
-echo "Brew: installing formulas"
 brew install --quiet $(grep -v '#' artifacts/brew.lst) >/dev/null
 
-echo "Brew: installing fonts"
 brew install --cask --quiet $(grep -v '#' artifacts/fonts.lst) >/dev/null
 
 installed_casks=$(brew list --cask -1)
@@ -31,11 +26,8 @@ for cask in $(grep -v '#' artifacts/cask.lst); do
 done
 if [[ ${#new_casks[@]} -gt 0 ]]; then
   for cask in "${new_casks[@]}"; do
-    echo "Brew: installing cask $cask"
     brew install --cask --quiet "$cask" >/dev/null
   done
-else
-  echo "Brew: all casks already installed"
 fi
 
 brew cleanup --quiet >/dev/null

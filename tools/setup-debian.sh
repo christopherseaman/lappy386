@@ -21,7 +21,6 @@ aarch64 | arm64)
   ;;
 esac
 
-echo "Detected architecture: $ARCH"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
@@ -39,16 +38,8 @@ fi
 getent group render >/dev/null || sudo groupadd render
 sudo usermod -aG render "$(whoami)"
 
-## LOGIN SHELL: ensure bash (cloud-init/installer sometimes leaves /bin/sh)
-BASH_PATH="$(command -v bash)"
-if [ "$(getent passwd "$USER" | cut -d: -f7)" != "$BASH_PATH" ]; then
-  echo "Setting login shell to $BASH_PATH for $USER..."
-  sudo chsh -s "$BASH_PATH" "$USER"
-fi
-
 ## Remove snapd if present
 if command -v snap &>/dev/null; then
-  echo "Removing snapd and all installed snaps..."
   # Remove all non-base snaps first, then bases, then snapd
   snap list 2>/dev/null | awk 'NR>1 && $1!="snapd" && $NF!~/base/ {print $1}' | while read -r pkg; do
     sudo snap remove --purge "$pkg" 2>/dev/null
@@ -80,7 +71,6 @@ sudo apt autoremove --quiet -qq -y
 
 ## VM tools (clipboard/resize, host integration)
 if [ "$HYPERCUBE" != 1 ] && systemd-detect-virt --quiet 2>/dev/null; then
-  echo "VM detected, installing guest tools..."
   VM_PACKAGES=(qemu-guest-agent)
   [ "$GUI" = 1 ] && VM_PACKAGES+=(spice-vdagent)
   sudo apt install --quiet -qq -y --allow-change-held-packages "${VM_PACKAGES[@]}"
@@ -88,7 +78,6 @@ fi
 
 ## Install VS Code if not present
 if [ "$GUI" = 1 ] && ! command -v code &>/dev/null; then
-  echo "Installing VS Code..."
   if [[ -n "${CODE_ARCH:-}" ]]; then
     wget -q -O /tmp/vscode.deb "https://code.visualstudio.com/sha/download?build=stable&os=${CODE_ARCH}"
     sudo apt install --quiet -qq -y --allow-change-held-packages /tmp/vscode.deb
@@ -100,7 +89,6 @@ fi
 
 ## Install Zed editor if not present
 if [ "$GUI" = 1 ] && ! command -v zed &>/dev/null; then
-  echo "Installing Zed editor..."
   curl -f https://zed.dev/install.sh | sh
 fi
 
@@ -124,7 +112,6 @@ fi
 
 ## Install Ghostty if not present (Debian trixie / Ubuntu via mkasberg/ghostty-ubuntu)
 if [ "$GUI" = 1 ] && ! command -v ghostty &>/dev/null; then
-  echo "Installing Ghostty..."
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/mkasberg/ghostty-ubuntu/HEAD/install.sh)"
 
   ## ChromeOS: drop the lappy386 ghost as the launcher icon while Chrome's
@@ -142,7 +129,6 @@ fi
 ## Seed ghostty config on fresh installs only (preserves per-machine tweaks on re-runs)
 GHOSTTY_CONFIG="$HOME/.config/ghostty/config.ghostty"
 if [ "$GUI" = 1 ] && [ ! -f "$GHOSTTY_CONFIG" ]; then
-  echo "Seeding ghostty config from repo..."
   mkdir -p "$(dirname "$GHOSTTY_CONFIG")"
   cp "$SCRIPT_DIR/../theme/config.ghostty" "$GHOSTTY_CONFIG"
 fi
@@ -192,11 +178,7 @@ fi
 
 ## Firefox from Mozilla apt repo (GUI hosts only; skip on RPi and ChromeOS)
 if [ "$GUI" = 1 ]; then
-  if [ -f /etc/rpi-issue ]; then
-    echo "Firefox: skipped (Raspberry Pi)"
-  elif [ -f /dev/.container_token ]; then
-    echo "Firefox: skipped (ChromeOS)"
-  else
+  if [ ! -f /etc/rpi-issue ] && [ ! -f /dev/.container_token ]; then
     "$SCRIPT_DIR/setup-firefox.sh"
   fi
 fi
@@ -205,26 +187,20 @@ fi
 NVIM_LATEST=$(curl -s https://api.github.com/repos/neovim/neovim/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
 NVIM_CURRENT=$(nvim --version 2>/dev/null | head -1 | sed -E 's/NVIM //' || true)
 if [ "$NVIM_CURRENT" != "$NVIM_LATEST" ]; then
-  echo "Updating Neovim: ${NVIM_CURRENT:-none} -> $NVIM_LATEST"
   wget -q "https://github.com/neovim/neovim/releases/download/${NVIM_LATEST}/nvim-${NVIM_ARCH}.tar.gz" -O /tmp/nvim.tar.gz
   sudo rm -rf /opt/nvim-${NVIM_ARCH}
   sudo tar -xzf /tmp/nvim.tar.gz -C /opt
   sudo ln -sf /opt/nvim-${NVIM_ARCH}/bin/nvim /usr/local/bin/nvim
   rm /tmp/nvim.tar.gz
-else
-  echo "Neovim already at latest ($NVIM_LATEST), skipping."
 fi
 
 ## Install or update fastfetch from GitHub releases (apt version lags upstream)
 FASTFETCH_LATEST=$(curl -s https://api.github.com/repos/fastfetch-cli/fastfetch/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
 FASTFETCH_CURRENT=$(fastfetch --version 2>/dev/null | awk '{print $2}' || true)
 if [ "$FASTFETCH_CURRENT" != "$FASTFETCH_LATEST" ]; then
-  echo "Updating fastfetch: ${FASTFETCH_CURRENT:-none} -> $FASTFETCH_LATEST"
   wget -q "https://github.com/fastfetch-cli/fastfetch/releases/download/${FASTFETCH_LATEST}/fastfetch-linux-${FASTFETCH_ARCH}.deb" -O /tmp/fastfetch.deb
   sudo apt install --quiet -qq -y --allow-change-held-packages /tmp/fastfetch.deb
   rm /tmp/fastfetch.deb
-else
-  echo "fastfetch already at latest ($FASTFETCH_LATEST), skipping."
 fi
 
 ## INSTALL NERD FONTS (skip if already present)
@@ -238,24 +214,19 @@ done
 if [ "$GUI" != 1 ]; then
   : # CLI-only host
 elif [ ${#FONTS_NEEDED[@]} -gt 0 ]; then
-  echo "Installing Nerd Fonts: ${FONTS_NEEDED[*]}..."
   NERD_FONTS_VERSION=$(curl -s https://api.github.com/repos/ryanoasis/nerd-fonts/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
   mkdir -p "$FONT_DIR"
   for font in "${FONTS_NEEDED[@]}"; do
-    echo "  Installing $font Nerd Font..."
     wget -q "https://github.com/ryanoasis/nerd-fonts/releases/download/${NERD_FONTS_VERSION}/${font}.tar.xz" -O /tmp/${font}.tar.xz
     mkdir -p "$FONT_DIR/$font"
     tar -xf /tmp/${font}.tar.xz -C "$FONT_DIR/$font"
     rm /tmp/${font}.tar.xz
   done
   fc-cache -f "$FONT_DIR"
-else
-  echo "Nerd Fonts already installed, skipping."
 fi
 
 ## Debian Trixie: enable backports and install crostini packages
 if grep -q 'VERSION_CODENAME=trixie' /etc/os-release 2>/dev/null; then
-  echo "Trixie detected, enabling backports..."
   sudo cp "$SCRIPT_DIR/artifacts/debian-backports.sources" /etc/apt/sources.list.d/
   sudo apt update --quiet -qq
   # A hypercube guest starts from a fixed Debian snapshot, so bring its packages current.
@@ -264,7 +235,6 @@ if grep -q 'VERSION_CODENAME=trixie' /etc/os-release 2>/dev/null; then
   fi
 
   if [ "$HYPERCUBE" != 1 ] && [ -f /dev/.container_token ]; then
-    echo "ChromeOS detected, installing ChromeOS packages..."
     sudo apt install --quiet -qq -y --allow-change-held-packages \
       cros-apt-config \
       cros-logging \
@@ -285,20 +255,16 @@ fi
 
 ## Headless RDP setup (if GDM is installed, never on hypercube hosts)
 if [ "$HYPERCUBE" != 1 ] && dpkg -l gdm3 &>/dev/null; then
-  echo "GDM detected, setting up headless RDP..."
   sudo --preserve-env=RDP_PASSWORD "$SCRIPT_DIR/rdp/setup-headless-rdp.sh" --auto
 
-  FIXRDP_OUTPUT=$(DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus" \
-  XDG_RUNTIME_DIR="/run/user/$(id -u)" \
-    bash "$SCRIPT_DIR/rdp/install_fixrdp_service.sh" 2>&1) &&
-    echo "RDP display fix service installed." ||
-    {
-      echo "Warning: RDP display fix service install failed:" >&2
-      echo "$FIXRDP_OUTPUT" >&2
-    }
+  if ! FIXRDP_OUTPUT=$(DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus" \
+    XDG_RUNTIME_DIR="/run/user/$(id -u)" \
+    bash "$SCRIPT_DIR/rdp/install_fixrdp_service.sh" 2>&1); then
+    echo "Warning: RDP display fix service install failed:" >&2
+    echo "$FIXRDP_OUTPUT" >&2
+  fi
 fi
 
-echo "Debian installation complete."
 
 ## RUN COMMON SETUP
 ./setup-common.sh

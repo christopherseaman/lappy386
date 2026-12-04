@@ -25,8 +25,8 @@ These read `artifacts/` by relative path, so run them from `tools/`:
 
 - **Debian/Ubuntu**: `cd tools && ./setup-debian.sh`
 - **macOS**: `cd tools && ./setup-macos.sh`
-- **Common configuration**: `cd tools && ./setup-common.sh` (git, SSH, nvim, Ponytail and Terse for Claude + Codex)
-- **Shared CLI layer**: `cd tools && ./setup-cli.sh` (dotfiles, starship, nvm, uv, golang, codex)
+- **Common configuration**: `cd tools && ./setup-common.sh` (bash and zsh dotfiles, git, SSH, nvim, Ponytail and Terse for Claude + Codex)
+- **Shared CLI layer**: `cd tools && ./setup-cli.sh` (starship, nvm, uv, golang, codex)
 - **Claude MCP setup**: `cd tools && ./setup-claude-mcp.sh`
 - **Codex setup**: `cd tools && ./setup-codex.sh` (MCP servers; Ponytail and Terse are also installed by setup-common.sh)
 

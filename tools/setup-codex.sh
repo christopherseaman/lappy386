@@ -74,22 +74,14 @@ setup_ucsf_confluence() {
 }
 
 setup_plugins() {
-    echo "=== Setting up Ponytail and Terse Codex plugins ==="
-    echo ""
-
     "$CODEX_COMMAND" plugin marketplace add DietrichGebert/ponytail
     "$CODEX_COMMAND" plugin add ponytail@ponytail
     "$CODEX_COMMAND" plugin marketplace add lowenbjer/claude-terse
     "$CODEX_COMMAND" plugin add terse@terse
 
-    if command -v node >/dev/null 2>&1; then
-        echo "Node: available; plugin lifecycle hooks can run."
-    else
-        echo "Warning: node is not on PATH; plugin lifecycle hooks stay inactive."
+    if ! command -v node >/dev/null 2>&1; then
+        echo "Warning: node is not on PATH; plugin lifecycle hooks stay inactive." >&2
     fi
-    echo "Review and trust plugin hooks in Codex with /hooks, then start a new session."
-    echo "✓ Ponytail and Terse plugins configured successfully!"
-    echo ""
 }
 
 # Non-interactive path used by setup-common.sh.

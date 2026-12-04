@@ -1,9 +1,36 @@
 #!/bin/bash
 set -euo pipefail
 
-## User CLI layer (dotfiles, starship, nvm, uv, golang, codex)
+## User CLI layer (starship, nvm, uv, golang, codex)
 ./setup-cli.sh
 export PATH="$HOME/.local/bin:$PATH"
+
+## Shell dotfiles (bash and zsh on every OS)
+mkdir -p ~/.local/bin ~/.config
+cat artifacts/dot-bashrc  >~/.bashrc
+cat artifacts/dot-aliases >~/.aliases
+cat artifacts/dot-tmux.conf >~/.tmux.conf
+cat artifacts/dot-zshrc   >~/.zshrc
+cp artifacts/tmux-zen.sh ~/.local/bin/tmux-zen.sh && chmod +x ~/.local/bin/tmux-zen.sh
+cp artifacts/starship.toml ~/.config/starship.toml
+
+# Extend the profile Bash already reads, preserving its environment setup.
+bash_login_profile="$HOME/.profile"
+for candidate in .bash_profile .bash_login .profile; do
+  if [ -r "$HOME/$candidate" ]; then
+    bash_login_profile="$HOME/$candidate"
+    break
+  fi
+done
+if ! grep -Fqx '# lappy386: load interactive Bash settings' "$bash_login_profile" 2>/dev/null; then
+  cat >>"$bash_login_profile" <<'EOF'
+
+# lappy386: load interactive Bash settings
+if [ -n "${BASH_VERSION:-}" ] && [ "${LAPPY386_BASHRC_LOADED:-}" != 1 ] && [ -r "$HOME/.bashrc" ]; then
+  . "$HOME/.bashrc"
+fi
+EOF
+fi
 
 ## Git defaults
 git config --global user.name "Christopher Seaman"
@@ -25,8 +52,7 @@ if [ ! -f /etc/hypercube ]; then
   mkdir -p "$PUBLIC_KEYS_DIR"
 
   if [ ! -f "$CLIENT_KEY_PATH" ] || [ ! -f "$CLIENT_PUBKEY_PATH" ]; then
-    echo "SSH: creating ed25519 key for $CLIENT_HOSTNAME"
-    ssh-keygen -t ed25519 -f "$CLIENT_KEY_PATH" -N "" -C "$CLIENT_HOSTNAME"
+    ssh-keygen -q -t ed25519 -f "$CLIENT_KEY_PATH" -N "" -C "$CLIENT_HOSTNAME"
     cp "$CLIENT_PUBKEY_PATH" "$PUBLIC_KEYS_DIR/$CLIENT_HOSTNAME.pub"
   fi
 
@@ -57,17 +83,13 @@ uv run --managed-python --python 3.11 --script ./deploy-nvim-config.py \
 if command -v claude &>/dev/null; then
   claude update &>/dev/null || true
 else
-  echo "Claude: installing..."
   curl -fsSL https://claude.ai/install.sh | bash &>/dev/null || true
 fi
-echo "Claude: $(claude --version 2>/dev/null | head -1 || true)"
 if command -v ntn &>/dev/null; then
   ntn update &>/dev/null || true
 else
-  echo "Notion CLI: installing..."
   curl -fsSL https://ntn.dev | bash &>/dev/null || true
 fi
-echo "Notion CLI: $(ntn --version 2>/dev/null | head -1 || true)"
 
 ## Agent plugins; model and runtime preferences remain user-managed.
 if command -v claude &>/dev/null; then

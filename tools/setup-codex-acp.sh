@@ -16,15 +16,12 @@ if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
     set -u
 fi
 
-node --version
-npm --version
 
 CODEX_ACP_BIN="$HOME/.local/bin/codex-acp"
 if [ -e "$CODEX_ACP_BIN" ] || [ -L "$CODEX_ACP_BIN" ]; then
     if [ -x "$CODEX_ACP_BIN" ] && VERSION="$("$CODEX_ACP_BIN" --version)"; then
         case "$VERSION" in
             '@agentclientprotocol/codex-acp '*)
-                echo "Codex ACP: $VERSION (already installed)"
                 exit 0
                 ;;
         esac

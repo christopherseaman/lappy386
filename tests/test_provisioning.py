@@ -28,7 +28,8 @@ with tempfile.TemporaryDirectory() as tmp:
     assert run('git config --global --get-all push.autoSetupRemote', env).stdout == 'true\n'
 
     cli = (ROOT / 'tools/setup-cli.sh').read_text()
-    shell_deploy = cli[cli.index('## Shell dotfiles'):cli.index('## Starship prompt')]
+    common = (ROOT / 'tools/setup-common.sh').read_text()
+    shell_deploy = common[common.index('## Shell dotfiles'):common.index('## Git defaults')]
     bashrc = (ROOT / 'tools/artifacts/dot-bashrc').read_text()
     bashrc_guard = bashrc[:bashrc.index("# User's private bin")]
     # Exercise the real deployment and startup guard without initializing host tools.
