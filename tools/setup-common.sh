@@ -12,7 +12,7 @@ git config --global --replace-all --bool push.autoSetupRemote true
 git config --global init.defaultBranch main
 git config --global pull.rebase false
 
-## SSH CONFIG (hypercube images ship to other people: no keys, config or authorized_keys)
+## SSH CONFIG (hypercube hosts skip keys, config and authorized_keys)
 if [ ! -f /etc/hypercube ]; then
   mkdir -p ~/.ssh
   chmod 0700 ~/.ssh

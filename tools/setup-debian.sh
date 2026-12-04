@@ -258,7 +258,7 @@ if grep -q 'VERSION_CODENAME=trixie' /etc/os-release 2>/dev/null; then
   echo "Trixie detected, enabling backports..."
   sudo cp "$SCRIPT_DIR/artifacts/debian-backports.sources" /etc/apt/sources.list.d/
   sudo apt update --quiet -qq
-  # Hypercube images are built fresh, so they take every stable update now.
+  # A hypercube guest starts from a fixed Debian snapshot, so bring its packages current.
   if [ "$HYPERCUBE" = 1 ]; then
     sudo apt full-upgrade --quiet -qq -y --allow-change-held-packages
   fi
