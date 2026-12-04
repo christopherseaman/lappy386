@@ -61,7 +61,7 @@ fi
 
 ## Package Update and Install
 sudo apt update --quiet -qq
-#sudo apt full-upgrade --quiet -qq -y --allow-change-held-packages
+sudo apt full-upgrade --quiet -qq -y --allow-change-held-packages
 # CLI packages from artifacts/apt-cli.lst plus gh (its apt repo is configured here),
 # wget (used for release downloads) and rsync (required by Zed for self-updates).
 # Non-hypercube hosts also get the ssh server. GUI hosts also get desktop fonts and
@@ -241,10 +241,6 @@ if grep -q 'VERSION_CODENAME=trixie' /etc/os-release 2>/dev/null; then
   echo "Trixie detected, enabling backports..."
   sudo cp "$SCRIPT_DIR/artifacts/debian-backports.sources" /etc/apt/sources.list.d/
   sudo apt update --quiet -qq
-  # A hypercube guest starts from a fixed Debian snapshot, so bring its packages current.
-  if [ "$HYPERCUBE" = 1 ]; then
-    sudo apt full-upgrade --quiet -qq -y --allow-change-held-packages
-  fi
 
   if [ "$HYPERCUBE" != 1 ] && [ -f /dev/.container_token ]; then
     echo "ChromeOS detected, installing ChromeOS packages..."

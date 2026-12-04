@@ -39,23 +39,21 @@ git config --global --replace-all --bool push.autoSetupRemote true
 git config --global init.defaultBranch main
 git config --global pull.rebase false
 
-## SSH CONFIG (hypercube hosts skip keys, config and authorized_keys)
+## SSH: key and config on every host; authorized_keys only where an ssh server is installed
+mkdir -p ~/.ssh
+chmod 0700 ~/.ssh
+CLIENT_HOSTNAME=$(hostname)
+CLIENT_KEY_PATH="$HOME/.ssh/client_key"
+CLIENT_PUBKEY_PATH="$HOME/.ssh/client_key.pub"
+PUBLIC_KEYS_DIR="artifacts/public_keys"
+mkdir -p "$PUBLIC_KEYS_DIR"
+if [ ! -f "$CLIENT_KEY_PATH" ] || [ ! -f "$CLIENT_PUBKEY_PATH" ]; then
+  ssh-keygen -q -t ed25519 -f "$CLIENT_KEY_PATH" -N "" -C "$CLIENT_HOSTNAME"
+  cp "$CLIENT_PUBKEY_PATH" "$PUBLIC_KEYS_DIR/$CLIENT_HOSTNAME.pub"
+fi
+
+cat artifacts/dot-ssh-config >~/.ssh/config
 if [ ! -f /etc/hypercube ]; then
-  mkdir -p ~/.ssh
-  chmod 0700 ~/.ssh
-  cat artifacts/dot-ssh-config >~/.ssh/config
-
-  CLIENT_HOSTNAME=$(hostname)
-  CLIENT_KEY_PATH="$HOME/.ssh/client_key"
-  CLIENT_PUBKEY_PATH="$HOME/.ssh/client_key.pub"
-  PUBLIC_KEYS_DIR="artifacts/public_keys"
-  mkdir -p "$PUBLIC_KEYS_DIR"
-
-  if [ ! -f "$CLIENT_KEY_PATH" ] || [ ! -f "$CLIENT_PUBKEY_PATH" ]; then
-    ssh-keygen -q -t ed25519 -f "$CLIENT_KEY_PATH" -N "" -C "$CLIENT_HOSTNAME"
-    cp "$CLIENT_PUBKEY_PATH" "$PUBLIC_KEYS_DIR/$CLIENT_HOSTNAME.pub"
-  fi
-
   : >~/.ssh/authorized_keys
   for f in "$PUBLIC_KEYS_DIR"/*.pub; do
     printf '%s\n' "$(<"$f")" >>~/.ssh/authorized_keys
