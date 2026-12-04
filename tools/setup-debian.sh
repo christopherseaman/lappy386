@@ -21,6 +21,7 @@ aarch64 | arm64)
   ;;
 esac
 
+echo "Detected architecture: $ARCH"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
@@ -32,6 +33,11 @@ HYPERCUBE=0
 GUI=0
 if [ "$HYPERCUBE" != 1 ] && [ "$(systemctl get-default 2>/dev/null)" = "graphical.target" ]; then
   GUI=1
+fi
+if [ "$HYPERCUBE" = 1 ]; then
+  echo "hypercube detected, CLI-only setup..."
+elif [ "$GUI" = 1 ]; then
+  echo "Graphical target detected, including GUI apps..."
 fi
 
 ## GPU ACCESS
@@ -71,6 +77,7 @@ sudo apt autoremove --quiet -qq -y
 
 ## VM tools (clipboard/resize, host integration)
 if [ "$HYPERCUBE" != 1 ] && systemd-detect-virt --quiet 2>/dev/null; then
+  echo "VM detected, installing guest tools..."
   VM_PACKAGES=(qemu-guest-agent)
   [ "$GUI" = 1 ] && VM_PACKAGES+=(spice-vdagent)
   sudo apt install --quiet -qq -y --allow-change-held-packages "${VM_PACKAGES[@]}"
@@ -178,7 +185,11 @@ fi
 
 ## Firefox from Mozilla apt repo (GUI hosts only; skip on RPi and ChromeOS)
 if [ "$GUI" = 1 ]; then
-  if [ ! -f /etc/rpi-issue ] && [ ! -f /dev/.container_token ]; then
+  if [ -f /etc/rpi-issue ]; then
+    echo "Firefox: skipped (Raspberry Pi)"
+  elif [ -f /dev/.container_token ]; then
+    echo "Firefox: skipped (ChromeOS)"
+  else
     "$SCRIPT_DIR/setup-firefox.sh"
   fi
 fi
@@ -227,6 +238,7 @@ fi
 
 ## Debian Trixie: enable backports and install crostini packages
 if grep -q 'VERSION_CODENAME=trixie' /etc/os-release 2>/dev/null; then
+  echo "Trixie detected, enabling backports..."
   sudo cp "$SCRIPT_DIR/artifacts/debian-backports.sources" /etc/apt/sources.list.d/
   sudo apt update --quiet -qq
   # A hypercube guest starts from a fixed Debian snapshot, so bring its packages current.
@@ -235,6 +247,7 @@ if grep -q 'VERSION_CODENAME=trixie' /etc/os-release 2>/dev/null; then
   fi
 
   if [ "$HYPERCUBE" != 1 ] && [ -f /dev/.container_token ]; then
+    echo "ChromeOS detected, installing ChromeOS packages..."
     sudo apt install --quiet -qq -y --allow-change-held-packages \
       cros-apt-config \
       cros-logging \
@@ -255,6 +268,7 @@ fi
 
 ## Headless RDP setup (if GDM is installed, never on hypercube hosts)
 if [ "$HYPERCUBE" != 1 ] && dpkg -l gdm3 &>/dev/null; then
+  echo "GDM detected, setting up headless RDP..."
   sudo --preserve-env=RDP_PASSWORD "$SCRIPT_DIR/rdp/setup-headless-rdp.sh" --auto
 
   if ! FIXRDP_OUTPUT=$(DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus" \
