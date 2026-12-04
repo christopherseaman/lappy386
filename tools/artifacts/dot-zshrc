@@ -33,6 +33,20 @@ fi
 # Keep inherited EDITOR=vim/nvim from selecting vi command-line bindings.
 bindkey -e
 
+# Word motion like macOS text fields: Ctrl or Alt with the arrows, Delete and Backspace.
+# An empty WORDCHARS makes a word an alphanumeric run, so motion stops at / . - in paths.
+# Alt+Left, Alt+Backspace and Ghostty's macOS Alt+Left (Esc b) are already emacs defaults.
+WORDCHARS=''
+bindkey '^[[1;5D' backward-word       # Ctrl+Left
+bindkey '^[[1;3D' backward-word       # Alt+Left
+bindkey '^[[1;5C' emacs-forward-word  # Ctrl+Right, stops at the end of the word
+bindkey '^[[1;3C' emacs-forward-word  # Alt+Right
+bindkey '^[f'     emacs-forward-word  # Alt+Right as Ghostty on macOS sends it (Esc f)
+bindkey '^[[3;5~' kill-word           # Ctrl+Delete
+bindkey '^[[3;3~' kill-word           # Alt+Delete
+# shortcut: a terminal whose plain Backspace sends ^H deletes whole words, drop this line there
+bindkey '^H'      backward-kill-word  # Ctrl+Backspace
+
 # Add user's private bin to PATH
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -85,6 +99,7 @@ export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quo
 # Command-specific completions
 command -v gh >/dev/null && eval "$(gh completion -s zsh)"
 command -v uv >/dev/null && eval "$(uv generate-shell-completion zsh)"
+command -v starship >/dev/null && eval "$(starship completions zsh)"
 
 # Set up fzf key bindings and fuzzy completion
 command -v fzf >/dev/null && source <(fzf --zsh)
@@ -111,3 +126,11 @@ export TZ='America/Los_Angeles'
 export NVM_DIR="$HOME/.config/nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+
+# History hints and as-you-type highlighting, from the Homebrew or apt packages of the
+# same names. Highlighting wraps every widget defined before it, so it loads last.
+for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+    plugin="${HOMEBREW_PREFIX:-/usr}/share/$plugin/$plugin.zsh"
+    [[ -r "$plugin" ]] && source "$plugin"
+done
+unset plugin

@@ -23,3 +23,5 @@ tmux
 # uv
 yt-dlp
 zoxide
+zsh-autosuggestions
+zsh-syntax-highlighting
