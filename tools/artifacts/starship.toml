@@ -108,18 +108,18 @@ substitutions = [
 
 [git_branch]
 format = "[$branch]($style) "
-style = "yellow"
+style = "lavender"
 truncation_length = 24
 truncation_symbol = "."
 
 # Shows only on a detached HEAD.
 [git_commit]
 format = "[$hash]($style) "
-style = "yellow"
+style = "lavender"
 
 [git_state]
 format = '\([$state( $progress_current/$progress_total)]($style)\) '
-style = "yellow"
+style = "lavender"
 
 [git_status]
 format = "([$all_status$ahead_behind]($style) )"
