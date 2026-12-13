@@ -72,8 +72,6 @@ if [ ! -f /etc/hypercube ]; then
 fi
 
 ## NVIM CONFIG
-# hypercube hosts skip the Codex ACP adapter, the only step that installs Node (through asdf).
-[ -f /etc/hypercube ] || ./setup-codex-acp.sh
 # Runs on the default Python that setup-cli.sh installs through uv.
 uv run --script ./deploy-nvim-config.py \
   artifacts/dot-config-nvim "${XDG_CONFIG_HOME:-$HOME/.config}/nvim" \
@@ -92,13 +90,7 @@ else
 fi
 
 ## Agent plugins; model and runtime preferences remain user-managed.
-if command -v claude &>/dev/null; then
-  claude plugin install ponytail --marketplace DietrichGebert/ponytail \
-    || echo "Claude: Ponytail install failed" >&2
-  claude plugin install terse --marketplace lowenbjer/claude-terse \
-    || echo "Claude: Terse install failed" >&2
-fi
-./setup-codex.sh plugins || echo "Codex: plugin setup failed" >&2
+./agents.sh plugins
 
 ## REMINDER
 echo ""

@@ -27,8 +27,7 @@ These read `artifacts/` by relative path, so run them from `tools/`:
 - **macOS**: `cd tools && ./setup-macos.sh`
 - **Common configuration**: `cd tools && ./setup-common.sh` (bash and zsh dotfiles, git, SSH, nvim, Ponytail and Terse for Claude + Codex)
 - **Shared CLI layer**: `cd tools && ./setup-cli.sh` (starship, asdf, uv with a default Python, codex)
-- **Claude MCP setup**: `cd tools && ./setup-claude-mcp.sh`
-- **Codex setup**: `cd tools && ./setup-codex.sh` (MCP servers; Ponytail and Terse are also installed by setup-common.sh)
+- **Agent extras for Claude and Codex**: `cd tools && ./agents.sh mcp [notion|atlassian|ucsf-confluence]` (MCP servers, interactive), `./agents.sh plugins` (Ponytail and Terse, also run by setup-common.sh)
 
 Claude and Codex settings remain user-managed; setup does not merge agent settings.
 
@@ -36,11 +35,10 @@ Neovim config deployment preserves live-only files and `lazy-lock.json`. Changed
 repo-managed files replace their live counterparts, keeping one previous version
 per file in `${XDG_STATE_HOME:-$HOME/.local/state}/nvim-config-backup`. Identical reruns
 leave files and backups untouched; files removed from the repo are not pruned live.
-Common host setup also installs the Codex ACP adapter in `~/.local/bin`, using an
-existing Node/npm installation or installing Node LTS through asdf when needed.
-Hosts with `/etc/hypercube` skip the adapter and Node.
-Codex remains a commented Avante provider alternative; authenticate with
-`codex login` to use ChatGPT subscription access before enabling it.
+Avante defaults to the Claude provider with a Pro/Max subscription; sign in once with
+`:Avante claude login`. ChatGPT subscription (`:Avante chatgpt login`) and Copilot are
+configured too and selected by one line in `lua/plugins/ai.lua`. Setup installs no Node;
+`asdf install nodejs lts && asdf set -u nodejs lts` adds it on demand.
 
 ## Host-Specific Configurations
 

@@ -46,7 +46,6 @@ if command -v asdf >/dev/null 2>&1 && ! asdf plugin list 2>/dev/null | grep -qx 
 fi
 
 ## Codex CLI
-CODEX_BIN="$HOME/.local/bin/codex"
 if command -v codex >/dev/null 2>&1; then
   codex update || echo "Codex update failed; continuing with the existing installation." >&2
 else
@@ -54,11 +53,6 @@ else
   curl -fsSL https://chatgpt.com/codex/install.sh | \
     CODEX_INSTALL_DIR="$HOME/.local/bin" CODEX_NON_INTERACTIVE=true sh >/dev/null 2>&1 \
     || echo "Codex install failed; continuing setup." >&2
-fi
-ACTIVE_CODEX="$(command -v codex 2>/dev/null || true)"
-if [ -n "${ACTIVE_CODEX}" ] && [ "${ACTIVE_CODEX}" != "$CODEX_BIN" ]; then
-  echo "Codex warning: active command is $ACTIVE_CODEX (not $CODEX_BIN)."
-  echo "              Remove/replace that non-standard path if this is not intentional."
 fi
 
 ## Global agent instructions

@@ -19,7 +19,7 @@ tools/
   setup-cli.sh              # User-level, no sudo: starship, asdf, uv, codex,
                             #   and the global agent instructions (see below)
   setup-firefox.sh          # Mozilla apt repo Firefox (replaces snap)
-  setup-claude-mcp.sh       # Interactive: configures Notion/Atlassian MCP servers for Claude
+  agents.sh                 # Claude and Codex extras: plugins, mcp (interactive)
   artifacts/                # Source-of-truth config files copied to target machine
     dot-bashrc, dot-aliases, dot-tmux.conf, dot-zshrc, dot-ssh-config
     dot-config-nvim/        # Managed LazyVim config (deployed with per-file backups)
@@ -62,8 +62,8 @@ cd tools && ./setup-debian.sh
 # Set up a UTM VM (run on macOS host)
 cd hosts/tarski && ./setup-utm-vm.sh
 
-# Configure Claude MCP servers (interactive)
-./tools/setup-claude-mcp.sh
+# Configure MCP servers for Claude and Codex (interactive)
+./tools/agents.sh mcp
 
 # Set up headless RDP on a GNOME machine
 sudo ./tools/rdp/setup-headless-rdp.sh [--auto] [username] [password]

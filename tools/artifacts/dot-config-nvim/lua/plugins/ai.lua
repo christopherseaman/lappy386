@@ -18,31 +18,27 @@ return {
       { "ColinKennedy/mega.cmdparse", dependencies = { "ColinKennedy/mega.logging" } },
     },
     opts = {
-      -- Keep exactly one provider selection active.
-      provider = "copilot",
-      -- provider = "claude",
-      -- provider = "codex",
+      -- Keep exactly one provider selection active, or switch at runtime with <leader>ap.
+      -- Each provider signs in once inside Neovim with `:Avante <name> login`,
+      -- where <name> is claude, chatgpt or copilot.
+      provider = "claude",
+      -- provider = "openai",
+      -- provider = "copilot",
       providers = {
+        -- Claude Pro/Max subscription.
+        claude = {
+          auth_type = "subscription",
+          model = "claude-opus-5-5",
+        },
+        -- ChatGPT subscription; no OpenAI API key needed.
+        openai = {
+          auth_type = "subscription",
+          model = "gpt-6.1-sol",
+        },
         copilot = {
           model = "gpt-6-luna",
         },
-        -- Claude Pro/Max: enable this block and the Claude provider selection.
-        -- claude = {
-        --   auth_type = "max",
-        --   model = "claude-opus-5-5",
-        -- },
       },
-      -- Codex: install @agentclientprotocol/codex-acp, then enable this block
-      -- and the Codex provider selection. Model selection is handled by ACP.
-      -- acp_providers = {
-      --   codex = {
-      --     command = "codex-acp",
-      --     args = {},
-      --     env = {
-      --       CODEX_PATH = vim.fn.exepath("codex"),
-      --     },
-      --   },
-      -- },
     },
   },
 }
