@@ -15,7 +15,7 @@ ncdu
 openssh-client
 ripgrep
 tmux
-# Experimental: zsh and its two plugins are on trial, the login shell stays bash.
+# Login shell (set by setup-debian.sh) and its two plugins.
 zsh
 zsh-autosuggestions
 zsh-syntax-highlighting

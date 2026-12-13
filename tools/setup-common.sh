@@ -12,6 +12,9 @@ cat artifacts/dot-bashrc  >~/.bashrc
 cat artifacts/dot-aliases >~/.aliases
 cat artifacts/dot-tmux.conf >~/.tmux.conf
 cat artifacts/dot-zshrc   >~/.zshrc
+# `ssh host <command>` reads only .zshenv. Installers such as rustup write there too, so append.
+zshenv_path='export PATH="$HOME/.local/bin:$HOME/.asdf/shims:$PATH"'
+grep -Fqx "$zshenv_path" ~/.zshenv 2>/dev/null || echo "$zshenv_path" >>~/.zshenv
 cp artifacts/tmux-zen.sh ~/.local/bin/tmux-zen.sh && chmod +x ~/.local/bin/tmux-zen.sh
 cp artifacts/starship.toml artifacts/starship.toml.mobile ~/.config/
 
@@ -109,7 +112,7 @@ echo "│                              │"
 if [[ "$OSTYPE" == "darwin"* ]]; then
   echo "│  Remember to ${bold}source .zshrc${plain}   │"
 else
-  echo "│  Remember to ${bold}source .bashrc${plain}  │"
+  echo "│  Remember to ${bold}exec zsh -l${plain}     │"
 fi
 if [[ -n "${RDP_PASSWORD:-}" ]]; then
   echo "│                              │"

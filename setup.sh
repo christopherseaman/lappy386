@@ -8,9 +8,8 @@ if command -v git &>/dev/null && git rev-parse --is-inside-work-tree &>/dev/null
   REMOTE=$(git rev-parse origin/main)
   BASE=$(git merge-base HEAD origin/main)
   if [ "$LOCAL" != "$REMOTE" ] && [ "$LOCAL" = "$BASE" ]; then
-    git pull --quiet --ff-only origin main
-    echo "Updated to latest. Please re-run ./setup.sh"
-    exit 0
+    # A failed pull continues with the current version.
+    git pull --quiet --ff-only origin main && exec "$0" "$@"
   fi
 fi
 

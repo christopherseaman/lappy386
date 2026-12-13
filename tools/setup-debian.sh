@@ -83,6 +83,12 @@ fi
 sudo apt-get install --quiet -qq -y --allow-change-held-packages "${APT_PACKAGES[@]}"
 sudo apt-get autoremove --quiet -qq -y
 
+## Login shell
+sudo chsh -s "$(command -v zsh)" "$(whoami)"
+
+## Clock on UTC; ChromeOS and hypercube containers take theirs from the host
+[ "$HYPERCUBE" = 1 ] || [ -f /dev/.container_token ] || sudo timedatectl set-timezone UTC
+
 ## VM tools (clipboard/resize, host integration)
 if [ "$HYPERCUBE" != 1 ] && systemd-detect-virt --quiet 2>/dev/null; then
   echo "VM detected, installing guest tools..."
@@ -112,29 +118,6 @@ if [ "$GUI" = 1 ] && [ -f /dev/.container_token ]; then
       -e "s|^Exec=[^ ]+|Exec=$ZED_CHROMEOS_LAUNCHER|" \
       "$ZED_DESKTOP"
   fi
-fi
-
-## Install Ghostty if not present (Debian trixie / Ubuntu via mkasberg/ghostty-ubuntu)
-if [ "$GUI" = 1 ] && ! command -v ghostty &>/dev/null; then
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/mkasberg/ghostty-ubuntu/HEAD/install.sh)"
-
-  ## ChromeOS: drop the lappy386 ghost as the launcher icon while Chrome's
-  ## icon cache is still cold (Chrome only re-fetches on app install/uninstall).
-  if [ -f /dev/.container_token ]; then
-    ICON_SRC="$SCRIPT_DIR/../theme/icons/hicolor/256x256/apps/com.mitchellh.ghostty.png"
-    ICON_DST="$HOME/.local/share/icons/hicolor/256x256/apps/com.mitchellh.ghostty.png"
-    if [ -f "$ICON_SRC" ]; then
-      mkdir -p "$(dirname "$ICON_DST")"
-      cp "$ICON_SRC" "$ICON_DST"
-    fi
-  fi
-fi
-
-## Seed ghostty config on fresh installs only (preserves per-machine tweaks on re-runs)
-GHOSTTY_CONFIG="$HOME/.config/ghostty/config.ghostty"
-if [ "$GUI" = 1 ] && [ ! -f "$GHOSTTY_CONFIG" ]; then
-  mkdir -p "$(dirname "$GHOSTTY_CONFIG")"
-  cp "$SCRIPT_DIR/../theme/config.ghostty" "$GHOSTTY_CONFIG"
 fi
 
 ## Firefox from Mozilla apt repo (GUI hosts only; skip on RPi and ChromeOS)

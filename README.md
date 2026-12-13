@@ -11,9 +11,9 @@ Run the main setup script to automatically detect your OS and configure your dev
 
 This will:
 - Install essential development tools and packages
-- Configure dotfiles (bashrc, tmux, nvim, etc.)
+- Configure dotfiles (zshrc, bashrc, tmux, nvim, etc.)
 - Set up Git configuration
-- Install modern CLI tools (starship, fastfetch, helix, etc.)
+- Install modern CLI tools (starship, fastfetch, etc.)
 
 After setup completes, remember to run `gh auth login` to authenticate with GitHub.
 

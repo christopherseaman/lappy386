@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Complete setup script for carnac host
-# Includes: Pi-hole config, Caddy reverse proxy, code-server, firewall rules, fstab
+# Includes: Pi-hole config, code-server, firewall rules, fstab
 
 set -e
 
@@ -62,16 +62,7 @@ else
     echo "Code-server already installed"
 fi
 
-# 2. Install Caddy if not already installed
-if ! command -v caddy &> /dev/null; then
-    echo "Installing Caddy..."
-    sudo apt update
-    sudo apt install -y caddy
-else
-    echo "Caddy already installed"
-fi
-
-# 3. Configure Pi-hole to use port 8081 (freeing 80/443 for Caddy)
+# 2. Configure Pi-hole to use port 8081
 echo "Configuring Pi-hole to use port 8081..."
 # Check if Pi-hole is already on port 8081
 if ! grep -q 'port = "8081o,\[::]:8081o"' /etc/pihole/pihole.toml 2>/dev/null; then
@@ -81,22 +72,7 @@ else
     echo "  Pi-hole already configured for port 8081"
 fi
 
-# 4. Configure Caddy reverse proxy
-if [ -f "$SCRIPT_DIR/etc-Caddyfile" ]; then
-    echo "Configuring Caddy..."
-    # Check if our config is already present (check for one of our domains)
-    if ! grep -q "carnac.badmath.org" /etc/caddy/Caddyfile 2>/dev/null; then
-        echo "  Appending Caddyfile configuration..."
-        sudo tee -a /etc/caddy/Caddyfile < "$SCRIPT_DIR/etc-Caddyfile" > /dev/null
-    else
-        echo "  Caddy configuration already present"
-    fi
-else
-    echo "ERROR: etc-Caddyfile not found in $SCRIPT_DIR"
-    exit 1
-fi
-
-# 5. Configure fstab if needed
+# 3. Configure fstab if needed
 if [ -f "$SCRIPT_DIR/etc-fstab" ]; then
     echo "Appending fstab entries..."
     while IFS= read -r line; do
@@ -107,7 +83,7 @@ if [ -f "$SCRIPT_DIR/etc-fstab" ]; then
     done < "$SCRIPT_DIR/etc-fstab"
 fi
 
-# 6. Configure firewall rules
+# 4. Configure firewall rules
 echo "Configuring firewall rules..."
 
 # Function to add rule if it doesn't exist
@@ -153,10 +129,5 @@ fi
 
 # Save iptables rules
 sudo iptables-save | sudo tee /etc/iptables/rules.v4 > /dev/null
-
-# 7. Start and enable Caddy
-echo "Starting services..."
-sudo systemctl restart caddy
-sudo systemctl enable caddy
 
 echo "=== Setup Complete ==="

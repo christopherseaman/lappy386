@@ -7,7 +7,7 @@
 # RUN AS ROOT FROM A ROOT SSH SESSION (root SSH is the confirmed recovery lifeline).
 # Do NOT run via `sudo` from christopher's session — this kills christopher's whole
 # session (code-server, headless GNOME, rootless Docker), so it must not run inside it.
-# No reboot: Pi-hole/Caddy are system services outside /home and keep running.
+# No reboot: Pi-hole/cloudflared are system services outside /home and keep running.
 #
 # SAFETY MODEL:
 #   - The home copy goes into a STAGING SUBDIR on sdb first, so the original 25G
@@ -124,7 +124,7 @@ say "Preflight OK"
 
 if [ "$GO" -eq 1 ] && [ "$ASSUME_YES" -ne 1 ]; then
   echo; echo "This logs out $TARGET_USER (code-server, GNOME, rootless docker), copies home"
-  echo "onto sdb, and remounts sdb at $HOME_DIR. Pi-hole/Caddy keep running. $OLD_DIR is kept."
+  echo "onto sdb, and remounts sdb at $HOME_DIR. Pi-hole/cloudflared keep running. $OLD_DIR is kept."
   printf "Type 'migrate' to proceed: "
   if ! read -r r || [ "$r" != "migrate" ]; then echo "Aborted."; exit 1; fi
 fi
