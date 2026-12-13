@@ -48,7 +48,7 @@ bindkey '^[[3;3~' kill-word           # Alt+Delete
 bindkey '^H'      backward-kill-word  # Ctrl+Backspace
 
 # Add user's private bin to PATH
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.asdf/shims:$PATH"
 
 # Load aliases if they exist (early load for potential overrides)
 if [[ -f ~/.aliases ]]; then
@@ -122,10 +122,6 @@ export TZ='America/Los_Angeles'
 
 # Auto-attach to tmux session on SSH login only (skip for biscuit)
 [[ -n "$SSH_CONNECTION" ]] && [[ -z "$TMUX" ]] && [[ "$USER" != "biscuit" ]] && { tmux attach || tmux; }
-
-export NVM_DIR="$HOME/.config/nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 
 # History hints and as-you-type highlighting, from the Homebrew or apt packages of the
 # same names. Highlighting wraps every widget defined before it, so it loads last.

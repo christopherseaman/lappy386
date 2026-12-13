@@ -26,7 +26,7 @@ These read `artifacts/` by relative path, so run them from `tools/`:
 - **Debian/Ubuntu**: `cd tools && ./setup-debian.sh`
 - **macOS**: `cd tools && ./setup-macos.sh`
 - **Common configuration**: `cd tools && ./setup-common.sh` (bash and zsh dotfiles, git, SSH, nvim, Ponytail and Terse for Claude + Codex)
-- **Shared CLI layer**: `cd tools && ./setup-cli.sh` (starship, nvm, uv with a default Python, codex)
+- **Shared CLI layer**: `cd tools && ./setup-cli.sh` (starship, asdf, uv with a default Python, codex)
 - **Claude MCP setup**: `cd tools && ./setup-claude-mcp.sh`
 - **Codex setup**: `cd tools && ./setup-codex.sh` (MCP servers; Ponytail and Terse are also installed by setup-common.sh)
 
@@ -37,7 +37,7 @@ repo-managed files replace their live counterparts, keeping one previous version
 per file in `${XDG_STATE_HOME:-$HOME/.local/state}/nvim-config-backup`. Identical reruns
 leave files and backups untouched; files removed from the repo are not pruned live.
 Common host setup also installs the Codex ACP adapter in `~/.local/bin`, using an
-existing Node/npm installation or installing Node LTS through nvm when needed.
+existing Node/npm installation or installing Node LTS through asdf when needed.
 Hosts with `/etc/hypercube` skip the adapter and Node.
 Codex remains a commented Avante provider alternative; authenticate with
 `codex login` to use ChatGPT subscription access before enabling it.

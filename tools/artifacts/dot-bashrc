@@ -4,7 +4,7 @@
 
 # User's private bin first on PATH. Above the guard so `ssh host <command>`, which reads this
 # file without being interactive, finds ~/.local/bin tools too. Nothing above the guard may print.
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.asdf/shims:$PATH"
 
 # If not running interactively, don't do anything
 case $- in
@@ -114,11 +114,6 @@ eval "$(starship init bash)"
 
 # zoxide (smarter cd: z <dir>, zi to pick interactively)
 command -v zoxide >/dev/null && eval "$(zoxide init bash)"
-
-# NVM
-export NVM_DIR="$HOME/.config/nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 
 # Auto-attach to tmux session on SSH login only (skip for biscuit)
 [[ -n "$SSH_CONNECTION" ]] && [[ -z "$TMUX" ]] && [[ "$USER" != "biscuit" ]] && { tmux attach || tmux; }

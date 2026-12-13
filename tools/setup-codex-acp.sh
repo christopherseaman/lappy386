@@ -1,19 +1,15 @@
 #!/bin/bash
 set -euo pipefail
 
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.asdf/shims:$PATH"
 
 if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
-    export NVM_DIR="$HOME/.config/nvm"
-    if [ ! -s "$NVM_DIR/nvm.sh" ]; then
-        echo "Codex ACP: Node/npm unavailable; run setup-cli.sh to install nvm first." >&2
+    if ! command -v asdf >/dev/null 2>&1; then
+        echo "Codex ACP: Node/npm unavailable; run setup-cli.sh to install asdf first." >&2
         exit 1
     fi
-    set +u
-    source "$NVM_DIR/nvm.sh" --no-use
-    nvm install --lts
-    nvm alias default 'lts/*'
-    set -u
+    asdf install nodejs lts
+    asdf set -u nodejs lts
 fi
 
 

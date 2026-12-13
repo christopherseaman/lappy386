@@ -1,6 +1,6 @@
 #!/bin/bash
 # setup-cli.sh — user-level CLI/dev layer:
-# the starship prompt and on-demand toolchains (nvm, uv and its default Python, codex).
+# the starship prompt and on-demand toolchains (asdf, uv and its default Python, codex).
 #
 # Runs as the invoking user with NO sudo — system packages (apt/brew) and host-only config
 # (shell dotfiles, git identity, SSH, DNS, nvim, claude) are the caller's responsibility. Idempotent.
@@ -30,11 +30,19 @@ uv python install --quiet --preview-features python-install-default --default --
   && uv python pin --quiet --global "$PYTHON_VERSION" \
   || echo "uv: default Python $PYTHON_VERSION setup failed" >&2
 
-## nvm (Node version manager — install manager only; node pulled on demand with `nvm install`)
-export NVM_DIR="$HOME/.config/nvm"
-if [ ! -s "$NVM_DIR/nvm.sh" ]; then
-  mkdir -p "$NVM_DIR"
-  curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash >/dev/null
+## asdf (Node version manager; installs the manager and its nodejs plugin only, Node itself
+## comes on demand with `asdf install nodejs lts && asdf set -u nodejs lts`)
+if ! command -v asdf >/dev/null 2>&1; then
+  case "$(uname -m)" in x86_64) asdf_arch=amd64 ;; *) asdf_arch=arm64 ;; esac
+  asdf_os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+  asdf_tag="$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/asdf-vm/asdf/releases/latest)"
+  asdf_tag="${asdf_tag##*/}"
+  curl -fsSL "https://github.com/asdf-vm/asdf/releases/download/$asdf_tag/asdf-$asdf_tag-$asdf_os-$asdf_arch.tar.gz" \
+    | tar -xz -C "$HOME/.local/bin" asdf \
+    || echo "asdf install failed; continuing setup." >&2
+fi
+if command -v asdf >/dev/null 2>&1 && ! asdf plugin list 2>/dev/null | grep -qx nodejs; then
+  asdf plugin add nodejs >/dev/null || echo "asdf: nodejs plugin install failed" >&2
 fi
 
 ## Codex CLI
