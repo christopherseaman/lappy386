@@ -10,7 +10,6 @@
 continuation_prompt = "[>](lavender) "
 
 format = """
-$os\
 $hostname\
 $directory\
 $git_branch\
@@ -24,33 +23,6 @@ $line_break\
 $character"""
 
 palette = "ayu_dark"
-
-[os]
-disabled = false
-format = "[$symbol ]($style)"
-style = "light_red"
-
-[os.symbols]
-Windows = ""
-Ubuntu = "󰕈"
-SUSE = ""
-Raspbian = "󰐿"
-Mint = "󰣭"
-Macos = "󰀵"
-Manjaro = ""
-Linux = "󰌽"
-Gentoo = "󰣨"
-Fedora = "󰣛"
-Alpine = ""
-Amazon = ""
-Android = ""
-AOSC = ""
-Arch = "󰣇"
-Artix = "󰣇"
-CentOS = ""
-Debian = "󰣚"
-Redhat = "󱄛"
-RedHatEnterprise = "󱄛"
 
 [hostname]
 ssh_only = false
@@ -150,7 +122,6 @@ vimcmd_symbol = "[❮](green)"
 
 [palettes.ayu_dark]
 red = "#d95757"
-light_red = "#f07178"
 yellow = "#ffb454"
 green = "#aad94c"
 cyan = "#95e6cb"
