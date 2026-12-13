@@ -23,10 +23,10 @@ step() {
     printf '\r\033[K'
   fi
   if [ "$rc" = 0 ]; then
-    echo "$label: ok"
+    echo "✅ $label"
   else
     cat "$log" >&2
-    echo "$label: failed" >&2
+    echo "❌ $label" >&2
   fi
   rm -f "$log"
   return "$rc"

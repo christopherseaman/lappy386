@@ -71,7 +71,7 @@ if [ ! -f /etc/hypercube ]; then
   sudo cp artifacts/sudoers_nopasswd /etc/sudoers.d/sudoers_nopasswd
   sudo chmod 440 /etc/sudoers.d/sudoers_nopasswd
 fi
-echo "Dotfiles, git, SSH: ok"
+echo "✅ Dotfiles, git, SSH"
 
 ## NVIM CONFIG
 # Runs on the default Python that setup-cli.sh installs through uv.
