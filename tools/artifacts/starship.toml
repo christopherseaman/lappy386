@@ -3,10 +3,11 @@
 # Based on `starship preset pure-preset`. No background colours or powerline glyphs:
 # those wrapped and bled colour in narrow terminals (Blink on a phone). Nerd Font icons
 # stay because each one replaces a longer word.
-# ANSI colour names only, so the terminal theme decides the actual colours.
+# Fixed hex colours from the palette below: ANSI bright-black and blue were too dim on
+# dark terminal themes.
 
 # ASCII: the default U+2219 has ambiguous width.
-continuation_prompt = "[>](bright-black) "
+continuation_prompt = "[>](lavender) "
 
 format = """
 $os\
@@ -22,10 +23,12 @@ $cmd_duration\
 $line_break\
 $character"""
 
+palette = "ayu_dark"
+
 [os]
 disabled = false
 format = "[$symbol ]($style)"
-style = "bright-black"
+style = "red"
 
 [os.symbols]
 Windows = ""
@@ -52,7 +55,7 @@ RedHatEnterprise = "󱄛"
 [hostname]
 ssh_only = false
 format = "[$hostname]($style) "
-style = "bright-black"
+style = "red"
 
 [hostname.aliases]
 "DEB-5670H9F-LT" = "󱔎"                   # nf-md-snake U+F150E (plissken)
@@ -79,7 +82,7 @@ style = "bright-black"
 "unkernel" = "󰞸"                         # nf-md-corn U+F07B8
 
 [directory]
-style = "blue"
+style = "peach"
 truncation_symbol = ".../"
 # ASCII: the default is a lock emoji, 2 cells wide.
 read_only = " ro"
@@ -105,22 +108,22 @@ substitutions = [
 
 [git_branch]
 format = "[$branch]($style) "
-style = "bright-black"
+style = "yellow"
 truncation_length = 24
 truncation_symbol = "."
 
 # Shows only on a detached HEAD.
 [git_commit]
 format = "[$hash]($style) "
-style = "bright-black"
+style = "yellow"
 
 [git_state]
 format = '\([$state( $progress_current/$progress_total)]($style)\) '
-style = "bright-black"
+style = "yellow"
 
 [git_status]
 format = "([$all_status$ahead_behind]($style) )"
-style = "cyan"
+style = "sapphire"
 
 [conda]
 format = "[$environment]($style) "
@@ -136,11 +139,19 @@ detect_files = []
 
 [cmd_duration]
 format = "[$duration]($style) "
-style = "yellow"
+style = "lavender"
 show_notifications = true
 min_time_to_notify = 45000
 
 [character]
-success_symbol = "[❯](purple)"
+success_symbol = "[❯](green)"
 error_symbol = "[❯](red)"
 vimcmd_symbol = "[❮](green)"
+
+[palettes.ayu_dark]
+red = "#d95757"
+peach = "#ff8f40"
+yellow = "#ffb454"
+green = "#aad94c"
+sapphire = "#59c2ff"
+lavender = "#99adbf"
