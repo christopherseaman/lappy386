@@ -20,6 +20,7 @@ tools/
                             #   and the global agent instructions (see below)
   setup-firefox.sh          # Mozilla apt repo Firefox (replaces snap)
   agents.sh                 # Claude and Codex extras: plugins, mcp (interactive)
+  step.sh                   # Sourced helper: step "label" cmd prints one result line, spinner on a terminal
   artifacts/                # Source-of-truth config files copied to target machine
     dot-bashrc, dot-aliases, dot-tmux.conf, dot-zshrc, dot-ssh-config
     dot-config-nvim/        # Managed LazyVim config (deployed with per-file backups)

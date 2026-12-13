@@ -198,44 +198,55 @@ fi
 # Install or update Neovim from the latest GitHub release tarball. The installed Neovim is
 # replaced only after a readable tarball has arrived. An unreachable GitHub or a failed
 # download keeps it quietly; a release without a tarball for this host is an error.
-NVIM_LATEST=$(curl -s https://api.github.com/repos/neovim/neovim/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
-NVIM_CURRENT=$(nvim --version 2>/dev/null | head -1 | sed -E 's/NVIM //' || true)
-NVIM_URL="https://github.com/neovim/neovim/releases/download/${NVIM_LATEST}/nvim-${NVIM_ARCH}.tar.gz"
-if [ -z "$NVIM_LATEST" ]; then
-  echo "Neovim: GitHub release lookup failed, keeping ${NVIM_CURRENT:-no} installed version." >&2
-elif [ "$NVIM_CURRENT" != "$NVIM_LATEST" ]; then
-  wget -q "$NVIM_URL" -O /tmp/nvim.tar.gz
-  case $? in
-  0)
-    if tar -tzf /tmp/nvim.tar.gz >/dev/null 2>&1; then
-      sudo rm -rf /opt/nvim-${NVIM_ARCH}
-      sudo tar -xzf /tmp/nvim.tar.gz -C /opt
-      sudo ln -sf /opt/nvim-${NVIM_ARCH}/bin/nvim /usr/local/bin/nvim
-    else
-      echo "Neovim: $NVIM_LATEST download is not a readable archive, keeping ${NVIM_CURRENT:-no} installed version." >&2
-    fi
-    ;;
-  8) # wget: the server answered with an HTTP error, for a release asset usually 404
-    echo "ERROR: Neovim $NVIM_LATEST not installed, GitHub refused $NVIM_URL (no tarball for this host?)" >&2
-    ;;
-  *)
-    echo "Neovim: download of $NVIM_LATEST failed, keeping ${NVIM_CURRENT:-no} installed version." >&2
-    ;;
-  esac
-fi
-rm -f /tmp/nvim.tar.gz
+install_neovim() {
+  local rc=0
+  NVIM_LATEST=$(curl -s https://api.github.com/repos/neovim/neovim/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+  NVIM_CURRENT=$(nvim --version 2>/dev/null | head -1 | sed -E 's/NVIM //' || true)
+  NVIM_URL="https://github.com/neovim/neovim/releases/download/${NVIM_LATEST}/nvim-${NVIM_ARCH}.tar.gz"
+  if [ -z "$NVIM_LATEST" ]; then
+    echo "Neovim: GitHub release lookup failed, keeping ${NVIM_CURRENT:-no} installed version." >&2
+    rc=1
+  elif [ "$NVIM_CURRENT" != "$NVIM_LATEST" ]; then
+    wget -q "$NVIM_URL" -O /tmp/nvim.tar.gz
+    case $? in
+    0)
+      if tar -tzf /tmp/nvim.tar.gz >/dev/null 2>&1; then
+        sudo rm -rf /opt/nvim-${NVIM_ARCH}
+        sudo tar -xzf /tmp/nvim.tar.gz -C /opt
+        sudo ln -sf /opt/nvim-${NVIM_ARCH}/bin/nvim /usr/local/bin/nvim
+      else
+        echo "Neovim: $NVIM_LATEST download is not a readable archive, keeping ${NVIM_CURRENT:-no} installed version." >&2
+        rc=1
+      fi
+      ;;
+    8) # wget: the server answered with an HTTP error, for a release asset usually 404
+      echo "ERROR: Neovim $NVIM_LATEST not installed, GitHub refused $NVIM_URL (no tarball for this host?)" >&2
+      rc=1
+      ;;
+    *)
+      echo "Neovim: download of $NVIM_LATEST failed, keeping ${NVIM_CURRENT:-no} installed version." >&2
+      rc=1
+      ;;
+    esac
+  fi
+  rm -f /tmp/nvim.tar.gz
+  return "$rc"
+}
+. "$SCRIPT_DIR/step.sh"
+step "Neovim" install_neovim
 
 ## Install or update fastfetch from GitHub releases (apt version lags upstream).
 ## hypercube hosts skip it; their shells skip the greeting too.
-if [ "$HYPERCUBE" != 1 ]; then
+install_fastfetch() {
   FASTFETCH_LATEST=$(curl -s https://api.github.com/repos/fastfetch-cli/fastfetch/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
   FASTFETCH_CURRENT=$(fastfetch --version 2>/dev/null | awk '{print $2}' || true)
   if [ -n "$FASTFETCH_LATEST" ] && [ "$FASTFETCH_CURRENT" != "$FASTFETCH_LATEST" ]; then
     wget -q "https://github.com/fastfetch-cli/fastfetch/releases/download/${FASTFETCH_LATEST}/fastfetch-linux-${FASTFETCH_ARCH}.deb" -O /tmp/fastfetch.deb
-    sudo apt install --quiet -qq -y --allow-change-held-packages /tmp/fastfetch.deb
+    sudo apt install --quiet -qq -y --allow-change-held-packages /tmp/fastfetch.deb || return 1
     rm /tmp/fastfetch.deb
   fi
-fi
+}
+[ "$HYPERCUBE" = 1 ] || step "fastfetch" install_fastfetch
 
 ## INSTALL NERD FONTS (skip if already present)
 FONT_DIR="$HOME/.local/share/fonts"
@@ -248,15 +259,18 @@ done
 if [ "$GUI" != 1 ]; then
   : # CLI-only host
 elif [ ${#FONTS_NEEDED[@]} -gt 0 ]; then
-  NERD_FONTS_VERSION=$(curl -s https://api.github.com/repos/ryanoasis/nerd-fonts/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
-  mkdir -p "$FONT_DIR"
-  for font in "${FONTS_NEEDED[@]}"; do
-    wget -q "https://github.com/ryanoasis/nerd-fonts/releases/download/${NERD_FONTS_VERSION}/${font}.tar.xz" -O /tmp/${font}.tar.xz
-    mkdir -p "$FONT_DIR/$font"
-    tar -xf /tmp/${font}.tar.xz -C "$FONT_DIR/$font"
-    rm /tmp/${font}.tar.xz
-  done
-  fc-cache -f "$FONT_DIR"
+  install_fonts() {
+    NERD_FONTS_VERSION=$(curl -s https://api.github.com/repos/ryanoasis/nerd-fonts/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+    mkdir -p "$FONT_DIR"
+    for font in "${FONTS_NEEDED[@]}"; do
+      wget -q "https://github.com/ryanoasis/nerd-fonts/releases/download/${NERD_FONTS_VERSION}/${font}.tar.xz" -O /tmp/${font}.tar.xz
+      mkdir -p "$FONT_DIR/$font"
+      tar -xf /tmp/${font}.tar.xz -C "$FONT_DIR/$font"
+      rm /tmp/${font}.tar.xz
+    done
+    fc-cache -f "$FONT_DIR"
+  }
+  step "Nerd Fonts" install_fonts
 fi
 
 ## Debian Trixie: enable backports and install crostini packages

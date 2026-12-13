@@ -4,6 +4,7 @@ set -euo pipefail
 ## User CLI layer (starship, asdf, uv, codex)
 ./setup-cli.sh
 export PATH="$HOME/.local/bin:$PATH"
+. ./step.sh
 
 ## Shell dotfiles (bash and zsh on every OS)
 mkdir -p ~/.local/bin ~/.config
@@ -70,6 +71,7 @@ if [ ! -f /etc/hypercube ]; then
   sudo cp artifacts/sudoers_nopasswd /etc/sudoers.d/sudoers_nopasswd
   sudo chmod 440 /etc/sudoers.d/sudoers_nopasswd
 fi
+echo "Dotfiles, git, SSH: ok"
 
 ## NVIM CONFIG
 # Runs on the default Python that setup-cli.sh installs through uv.
@@ -78,16 +80,21 @@ uv run --script ./deploy-nvim-config.py \
   "${XDG_STATE_HOME:-$HOME/.local/state}/nvim-config-backup"
 
 ## AGENT CLI'S (host-only: claude + ntn; codex is installed by setup-cli.sh)
-if command -v claude &>/dev/null; then
-  claude update &>/dev/null || true
-else
-  curl -fsSL https://claude.ai/install.sh | bash &>/dev/null || true
-fi
-if command -v ntn &>/dev/null; then
-  ntn update &>/dev/null || true
-else
-  curl -fsSL https://ntn.dev | bash &>/dev/null || true
-fi
+agent_clis() {
+  local rc=0
+  if command -v claude &>/dev/null; then
+    claude update || rc=1
+  else
+    curl -fsSL https://claude.ai/install.sh | bash || rc=1
+  fi
+  if command -v ntn &>/dev/null; then
+    ntn update || rc=1
+  else
+    curl -fsSL https://ntn.dev | bash || rc=1
+  fi
+  return "$rc"
+}
+step "Claude Code, Notion CLI" agent_clis || true
 
 ## Agent plugins; model and runtime preferences remain user-managed.
 ./agents.sh plugins

@@ -8,30 +8,38 @@ export PATH="$HOME/.local/bin:$HOME/.asdf/shims:$PATH"
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
-# Runs a command silently; its output is shown only when it fails.
-quiet() {
-  local output
-  output=$("$@" 2>&1) || { printf '%s\n' "$output" >&2; return 1; }
+. "$(dirname "${BASH_SOURCE[0]}")/step.sh"
+
+# A plugin that is already listed is left alone; updates go through each CLI.
+claude_plugins() {
+  local listed rc=0
+  listed=$(claude plugin list 2>/dev/null) || true
+  grep -q ' ponytail@' <<<"$listed" \
+    || claude plugin install ponytail --marketplace DietrichGebert/ponytail || rc=1
+  grep -q ' terse@' <<<"$listed" \
+    || claude plugin install terse --marketplace lowenbjer/claude-terse || rc=1
+  return "$rc"
+}
+
+codex_plugins() {
+  local listed rc=0
+  listed=$(codex plugin marketplace list 2>/dev/null) || true
+  grep -q '^ponytail ' <<<"$listed" \
+    || { codex plugin marketplace add DietrichGebert/ponytail && codex plugin add ponytail@ponytail; } || rc=1
+  grep -q '^terse ' <<<"$listed" \
+    || { codex plugin marketplace add lowenbjer/claude-terse && codex plugin add terse@terse; } || rc=1
+  return "$rc"
 }
 
 plugins() {
-  local status
   if have claude; then
-    status=ok
-    quiet claude plugin install ponytail --marketplace DietrichGebert/ponytail || status=failed
-    quiet claude plugin install terse --marketplace lowenbjer/claude-terse || status=failed
-    echo "Claude plugins (ponytail, terse): $status"
+    step "Claude plugins (ponytail, terse)" claude_plugins || true
   else
     echo "Claude plugins (ponytail, terse): skipped, claude is not installed" >&2
   fi
   if have codex; then
-    status=ok
-    { quiet codex plugin marketplace add DietrichGebert/ponytail \
-      && quiet codex plugin add ponytail@ponytail; } || status=failed
-    { quiet codex plugin marketplace add lowenbjer/claude-terse \
-      && quiet codex plugin add terse@terse; } || status=failed
-    have node || status="$status (no node on PATH, so plugin hooks stay inactive)"
-    echo "Codex plugins (ponytail, terse): $status"
+    step "Codex plugins (ponytail, terse)" codex_plugins || true
+    have node || echo "Codex plugin hooks stay inactive: no node on PATH" >&2
   else
     echo "Codex plugins (ponytail, terse): skipped, codex is not installed" >&2
   fi
