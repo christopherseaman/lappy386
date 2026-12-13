@@ -26,7 +26,7 @@ These read `artifacts/` by relative path, so run them from `tools/`:
 - **Debian/Ubuntu**: `cd tools && ./setup-debian.sh`
 - **macOS**: `cd tools && ./setup-macos.sh`
 - **Common configuration**: `cd tools && ./setup-common.sh` (bash and zsh dotfiles, git, SSH, nvim, Ponytail and Terse for Claude + Codex)
-- **Shared CLI layer**: `cd tools && ./setup-cli.sh` (starship, asdf with Node LTS, uv with a default Python, yt-dlp, deno, codex)
+- **Shared CLI layer**: `cd tools && ./setup-cli.sh` (starship, asdf with Node LTS, uv with a default Python, yt-dlp, deno, codex, cf)
 - **Agent extras for Claude and Codex**: `cd tools && ./agents.sh mcp [notion|atlassian|ucsf-confluence]` (MCP servers, interactive), `./agents.sh plugins` (Ponytail and Terse, also run by setup-common.sh)
 
 Claude and Codex settings remain user-managed; setup does not merge agent settings.
@@ -36,8 +36,9 @@ copies the repo-managed files over their live counterparts without a backup; fil
 removed from the repo are not pruned live.
 Avante defaults to the Claude provider with a Pro/Max subscription; sign in once with
 `:Avante claude login`. ChatGPT subscription (`:Avante chatgpt login`) and Copilot are
-configured too and selected by one line in `lua/plugins/ai.lua`. Setup installs Node LTS
-through asdf on hosts without a `node`; hosts with `/etc/hypercube` skip it.
+configured too and selected by one line in `lua/plugins/ai.lua`. Setup installs the
+newest Node LTS through asdf and removes `~/.nvm` and the Debian/Ubuntu `nodejs` package;
+hosts with `/etc/hypercube` keep the Node from their image.
 
 ## Host-Specific Configurations
 

@@ -66,6 +66,8 @@ fi
 ## Package Update and Install
 sudo apt-get update --quiet -qq
 sudo apt-get full-upgrade --quiet -qq -y --allow-change-held-packages
+# Node comes from asdf (setup-cli.sh). Removing nodejs also removes the packaged npm.
+[ "$HYPERCUBE" = 1 ] || sudo apt-get purge --quiet -qq -y nodejs
 # CLI packages from artifacts/apt-cli.lst plus gh (its apt repo is configured here)
 # and wget (used for release downloads). Non-hypercube hosts also get the ssh server,
 # rsync (Zed self-updates, hosts/carnac/migrate-home.sh) and unar (the extract function;
@@ -73,6 +75,8 @@ sudo apt-get full-upgrade --quiet -qq -y --allow-change-held-packages
 mapfile -t APT_PACKAGES < <(grep -vE '^[[:space:]]*#|^[[:space:]]*$' "$SCRIPT_DIR/artifacts/apt-cli.lst")
 APT_PACKAGES+=(gh wget)
 [ "$HYPERCUBE" = 1 ] || APT_PACKAGES+=(openssh-server rsync unar)
+# Daily security and stable updates between setup runs; installing the package turns them on.
+[ "$HYPERCUBE" = 1 ] || [ -f /dev/.container_token ] || APT_PACKAGES+=(unattended-upgrades)
 if [ "$GUI" = 1 ]; then
   APT_PACKAGES+=(fontconfig fonts-symbola)
 fi
