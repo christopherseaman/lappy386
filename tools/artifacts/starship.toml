@@ -1,40 +1,31 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
+# Based on `starship preset pure-preset`. No background colours or powerline glyphs:
+# those wrapped and bled colour in narrow terminals (Blink on a phone). Nerd Font icons
+# stay because each one replaces a longer word.
+# ANSI colour names only, so the terminal theme decides the actual colours.
+
+# ASCII: the default U+2219 has ambiguous width.
+continuation_prompt = "[>](bright-black) "
+
 format = """
-[](red)\
 $os\
 $hostname\
-$username\
-[](bg:peach fg:red)\
 $directory\
-[](bg:yellow fg:peach)\
 $git_branch\
+$git_commit\
+$git_state\
 $git_status\
-[](fg:yellow bg:green)\
-$c\
-$rust\
-$golang\
-$nodejs\
-$bun\
-$php\
-$java\
-$kotlin\
-$haskell\
-$python\
-[](fg:green bg:sapphire)\
 $conda\
-[](fg:sapphire bg:lavender)\
-$time\
-[ ](fg:lavender)\
+$python\
 $cmd_duration\
 $line_break\
 $character"""
 
-palette = 'ayu_dark'
-
 [os]
 disabled = false
-style = "bg:red fg:crust"
+format = "[$symbol ]($style)"
+style = "bright-black"
 
 [os.symbols]
 Windows = ""
@@ -58,14 +49,10 @@ Debian = "󰣚"
 Redhat = "󱄛"
 RedHatEnterprise = "󱄛"
 
-[username]
-disabled = true
-
 [hostname]
-disabled = false
 ssh_only = false
-style = "bg:red fg:crust"
-format = "[ $hostname ]($style)"
+format = "[$hostname]($style) "
+style = "bright-black"
 
 [hostname.aliases]
 "DEB-5670H9F-LT" = "󱔎"                   # nf-md-snake U+F150E (plissken)
@@ -88,12 +75,14 @@ format = "[ $hostname ]($style)"
 "spaceforce" = "󱓞"                       # nf-md-rocket_launch U+F14DE
 "tarski.home" = "󰿉"                      # nf-md-math_integral_box U+F0FC9
 "tarski" = "󰿉"                           # nf-md-math_integral_box U+F0FC9
+"unkernel.home" = "󰞸"                    # nf-md-corn U+F07B8
+"unkernel" = "󰞸"                         # nf-md-corn U+F07B8
 
 [directory]
-style = "bg:peach fg:crust"
-format = "[ $path ]($style)"
-truncation_length = 3
-truncation_symbol = "…/"
+style = "blue"
+truncation_symbol = ".../"
+# ASCII: the default is a lock emoji, 2 cells wide.
+read_only = " ro"
 substitutions = [
   # Match complete path components so names such as "MyDocuments" remain unchanged.
   { from = '(^|[/\\])Documents([/\\]|$)', to = '${1}󰈙${2}', regex = true },       # nf-md-file_document U+F0219
@@ -115,106 +104,43 @@ substitutions = [
 ]
 
 [git_branch]
-symbol = ""
-style = "bg:yellow"
-format = '[[ $symbol $branch ](fg:crust bg:yellow)]($style)'
+format = "[$branch]($style) "
+style = "bright-black"
+truncation_length = 24
+truncation_symbol = "."
+
+# Shows only on a detached HEAD.
+[git_commit]
+format = "[$hash]($style) "
+style = "bright-black"
+
+[git_state]
+format = '\([$state( $progress_current/$progress_total)]($style)\) '
+style = "bright-black"
 
 [git_status]
-style = "bg:yellow"
-format = '[[($all_status$ahead_behind )](fg:crust bg:yellow)]($style)'
-
-[nodejs]
-symbol = ""
-style = "bg:green"
-format = '[[ $symbol ](fg:crust bg:green)]($style)'
-
-[bun]
-symbol = ""
-style = "bg:green"
-format = '[[ $symbol ](fg:crust bg:green)]($style)'
-
-[c]
-symbol = " "
-style = "bg:green"
-format = '[[ $symbol ](fg:crust bg:green)]($style)'
-
-[rust]
-symbol = ""
-style = "bg:green"
-format = '[[ $symbol ](fg:crust bg:green)]($style)'
-
-[golang]
-symbol = ""
-style = "bg:green"
-format = '[[ $symbol ](fg:crust bg:green)]($style)'
-
-[php]
-symbol = ""
-style = "bg:green"
-format = '[[ $symbol ](fg:crust bg:green)]($style)'
-
-[java]
-symbol = " "
-style = "bg:green"
-format = '[[ $symbol ](fg:crust bg:green)]($style)'
-
-[kotlin]
-symbol = ""
-style = "bg:green"
-format = '[[ $symbol ](fg:crust bg:green)]($style)'
-
-[haskell]
-symbol = ""
-style = "bg:green"
-format = '[[ $symbol ](fg:crust bg:green)]($style)'
-
-[python]
-symbol = ""
-style = "bg:green"
-format = '[[ $symbol(\(#$virtualenv\)) ](fg:crust bg:green)]($style)'
-
-[docker_context]
-symbol = ""
-style = "bg:sapphire"
-format = '[[ $symbol( $context) ](fg:crust bg:sapphire)]($style)'
+format = "([$all_status$ahead_behind]($style) )"
+style = "cyan"
 
 [conda]
-symbol = "  "
-style = "fg:crust bg:sapphire"
-format = '[$symbol$environment ]($style)'
+format = "[$environment]($style) "
+style = "green"
 ignore_base = false
 
-[time]
-disabled = false
-time_format = "%R"
-style = "bg:lavender"
-format = '[[  $time ](fg:crust bg:lavender)]($style)'
-
-[line_break]
-disabled = false
-
-[character]
-disabled = false
-success_symbol = '[❯](bold fg:green)'
-error_symbol = '[❯](bold fg:red)'
-vimcmd_symbol = '[❮](bold fg:green)'
-vimcmd_replace_one_symbol = '[❮](bold fg:lavender)'
-vimcmd_replace_symbol = '[❮](bold fg:lavender)'
-vimcmd_visual_symbol = '[❮](bold fg:yellow)'
+# Only an active virtualenv shows; version detection from project files is off.
+[python]
+format = "([$virtualenv]($style) )"
+style = "green"
+detect_extensions = []
+detect_files = []
 
 [cmd_duration]
-show_milliseconds = true
-format = " in $duration "
-style = "bg:lavender"
-disabled = false
+format = "[$duration]($style) "
+style = "yellow"
 show_notifications = true
 min_time_to_notify = 45000
 
-[palettes.ayu_dark]
-red = "#d95757"
-peach = "#ff8f40"
-yellow = "#ffb454"
-green = "#aad94c"
-sapphire = "#59c2ff"
-lavender = "#99adbf"
-crust = "#0d1017"
+[character]
+success_symbol = "[❯](purple)"
+error_symbol = "[❯](red)"
+vimcmd_symbol = "[❮](green)"
