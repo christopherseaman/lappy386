@@ -261,9 +261,14 @@ fi
 
 ## Debian Trixie: enable backports and install crostini packages
 if grep -q 'VERSION_CODENAME=trixie' /etc/os-release 2>/dev/null; then
-  echo "Trixie detected, enabling backports..."
-  sudo cp "$SCRIPT_DIR/artifacts/debian-backports.sources" /etc/apt/sources.list.d/
-  sudo apt update --quiet -qq
+  # hypercube images ship backports with their own priority. Any other host that already
+  # lists trixie-backports (enabled or deliberately disabled) keeps its own source file.
+  # No pin priority is set here: apt's default for backports applies.
+  if [ "$HYPERCUBE" != 1 ] && ! grep -rqsE '^[^#]*trixie-backports' /etc/apt/sources.list /etc/apt/sources.list.d/; then
+    echo "Trixie detected, enabling backports..."
+    sudo cp "$SCRIPT_DIR/artifacts/debian-backports.sources" /etc/apt/sources.list.d/
+    sudo apt update --quiet -qq
+  fi
 
   if [ "$HYPERCUBE" != 1 ] && [ -f /dev/.container_token ]; then
     echo "ChromeOS detected, installing ChromeOS packages..."
