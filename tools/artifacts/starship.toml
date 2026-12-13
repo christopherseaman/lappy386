@@ -1,30 +1,72 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# Starship's default colours and formats, with three changes: the connecting words
-# ("on", "via", "took", "in") are gone, the host always shows, and language runtime
-# versions are left out. Colours are ANSI names, so the terminal theme sets them.
-
-# ASCII: the default U+2219 has ambiguous width.
-continuation_prompt = "[>](bright-black) "
+# Lozenge prompt for wide terminals. starship.toml.mobile is the plain-text prompt for
+# narrow ones: export STARSHIP_CONFIG=~/.config/starship.toml.mobile
 
 format = """
+[](red)\
+$os\
 $hostname\
+$username\
+[](bg:peach fg:red)\
 $directory\
+[](bg:yellow fg:peach)\
 $git_branch\
-$git_commit\
-$git_state\
 $git_status\
-$conda\
+[](fg:yellow bg:green)\
+$c\
+$rust\
+$golang\
+$nodejs\
+$bun\
+$php\
+$java\
+$kotlin\
+$haskell\
 $python\
+[](fg:green bg:sapphire)\
+$conda\
+[ ](fg:sapphire)\
 $cmd_duration\
 $line_break\
 $character"""
 
+palette = 'ayu_dark'
+
+[os]
+disabled = false
+style = "bg:red fg:crust"
+
+[os.symbols]
+Windows = ""
+Ubuntu = "󰕈"
+SUSE = ""
+Raspbian = "󰐿"
+Mint = "󰣭"
+Macos = "󰀵"
+Manjaro = ""
+Linux = "󰌽"
+Gentoo = "󰣨"
+Fedora = "󰣛"
+Alpine = ""
+Amazon = ""
+Android = ""
+AOSC = ""
+Arch = "󰣇"
+Artix = "󰣇"
+CentOS = ""
+Debian = "󰣚"
+Redhat = "󱄛"
+RedHatEnterprise = "󱄛"
+
+[username]
+disabled = true
+
 [hostname]
+disabled = false
 ssh_only = false
-format = "[$hostname]($style) "
-# 256-colour code 227 (#ffff5f): theme yellows, Ayu's included, lean orange.
-style = "bold 227"
+style = "bg:red fg:crust"
+format = "[ $hostname ]($style)"
 
 [hostname.aliases]
 "DEB-5670H9F-LT" = "󱔎"                   # nf-md-snake U+F150E (plissken)
@@ -51,9 +93,12 @@ style = "bold 227"
 "unkernel" = "󰞸"                         # nf-md-corn U+F07B8
 
 [directory]
-# ASCII: the defaults are an ellipsis of ambiguous width and a lock emoji 2 cells wide.
-truncation_symbol = ".../"
-read_only = " ro"
+style = "bg:peach fg:crust"
+format = "[ $path ]($style)"
+truncation_length = 2
+# Nerd Font lock, 1 cell: the default lock emoji is 2 cells wide.
+read_only = " 󰌾"
+truncation_symbol = "…/"
 substitutions = [
   # Match complete path components so names such as "MyDocuments" remain unchanged.
   { from = '(^|[/\\])Documents([/\\]|$)', to = '${1}󰈙${2}', regex = true },       # nf-md-file_document U+F0219
@@ -75,25 +120,100 @@ substitutions = [
 ]
 
 [git_branch]
-format = "[$symbol$branch(:$remote_branch)]($style) "
-truncation_length = 24
-truncation_symbol = "."
+truncation_length = 20
+truncation_symbol = "…"
+symbol = ""
+style = "bg:yellow"
+format = '[[ $symbol $branch ](fg:crust bg:yellow)]($style)'
 
 [git_status]
-format = "([$all_status$ahead_behind]($style) )"
+style = "bg:yellow"
+format = '[[($all_status$ahead_behind )](fg:crust bg:yellow)]($style)'
+
+[nodejs]
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol ](fg:crust bg:green)]($style)'
+
+[bun]
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol ](fg:crust bg:green)]($style)'
+
+[c]
+symbol = " "
+style = "bg:green"
+format = '[[ $symbol ](fg:crust bg:green)]($style)'
+
+[rust]
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol ](fg:crust bg:green)]($style)'
+
+[golang]
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol ](fg:crust bg:green)]($style)'
+
+[php]
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol ](fg:crust bg:green)]($style)'
+
+[java]
+symbol = " "
+style = "bg:green"
+format = '[[ $symbol ](fg:crust bg:green)]($style)'
+
+[kotlin]
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol ](fg:crust bg:green)]($style)'
+
+[haskell]
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol ](fg:crust bg:green)]($style)'
+
+[python]
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol(\(#$virtualenv\)) ](fg:crust bg:green)]($style)'
+
+[docker_context]
+symbol = ""
+style = "bg:sapphire"
+format = '[[ $symbol( $context) ](fg:crust bg:sapphire)]($style)'
 
 [conda]
-format = "[$symbol$environment]($style) "
-symbol = " "
+symbol = "  "
+style = "fg:crust bg:sapphire"
+format = '[$symbol$environment ]($style)'
 ignore_base = false
 
-# Only an active virtualenv shows; version detection from project files is off.
-[python]
-format = "([$virtualenv]($style) )"
-detect_extensions = []
-detect_files = []
+[line_break]
+disabled = false
+
+[character]
+disabled = false
+success_symbol = '[❯](bold fg:green)'
+error_symbol = '[❯](bold fg:red)'
+vimcmd_symbol = '[❮](bold fg:green)'
+vimcmd_replace_one_symbol = '[❮](bold fg:lavender)'
+vimcmd_replace_symbol = '[❮](bold fg:lavender)'
+vimcmd_visual_symbol = '[❮](bold fg:yellow)'
 
 [cmd_duration]
 format = "[$duration]($style) "
+style = "fg:lavender"
 show_notifications = true
 min_time_to_notify = 45000
+
+[palettes.ayu_dark]
+red = "#f07178"
+peach = "#ff8f40"
+yellow = "#ffb454"
+green = "#aad94c"
+sapphire = "#59c2ff"
+lavender = "#99adbf"
+crust = "#0d1017"

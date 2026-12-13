@@ -12,7 +12,7 @@ cat artifacts/dot-aliases >~/.aliases
 cat artifacts/dot-tmux.conf >~/.tmux.conf
 cat artifacts/dot-zshrc   >~/.zshrc
 cp artifacts/tmux-zen.sh ~/.local/bin/tmux-zen.sh && chmod +x ~/.local/bin/tmux-zen.sh
-cp artifacts/starship.toml ~/.config/starship.toml
+cp artifacts/starship.toml artifacts/starship.toml.mobile ~/.config/
 
 # Extend the profile Bash already reads, preserving its environment setup.
 bash_login_profile="$HOME/.profile"

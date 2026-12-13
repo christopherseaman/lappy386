@@ -1,0 +1,99 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Starship's default colours and formats, with three changes: the connecting words
+# ("on", "via", "took", "in") are gone, the host always shows, and language runtime
+# versions are left out. Colours are ANSI names, so the terminal theme sets them.
+
+# ASCII: the default U+2219 has ambiguous width.
+continuation_prompt = "[>](bright-black) "
+
+format = """
+$hostname\
+$directory\
+$git_branch\
+$git_commit\
+$git_state\
+$git_status\
+$conda\
+$python\
+$cmd_duration\
+$line_break\
+$character"""
+
+[hostname]
+ssh_only = false
+format = "[$hostname]($style) "
+# 256-colour code 227 (#ffff5f): theme yellows, Ayu's included, lean orange.
+style = "bold 227"
+
+[hostname.aliases]
+"DEB-5670H9F-LT" = "󱔎"                   # nf-md-snake U+F150E (plissken)
+"plissken.home" = "󱔎"                    # nf-md-snake U+F150E
+"plissken" = "󱔎"                         # nf-md-snake U+F150E
+"DEB-Y7RGC54-DT" = "󰏘"                   # nf-md-palette U+F03D8 (deb-studio)
+"deb-studio.home" = "󰏘"                  # nf-md-palette U+F03D8
+"deb-studio" = "󰏘"                       # nf-md-palette U+F03D8
+"glen.home" = "󰆼"                        # nf-md-database U+F01BC
+"glen" = "󰆼"                             # nf-md-database U+F01BC
+"carnac.home" = "󱑷"                      # nf-md-wizard_hat U+F1477
+"carnac" = "󱑷"                           # nf-md-wizard_hat U+F1477
+"minigame.home" = "󱎓"                    # nf-md-nintendo_game_boy U+F1393
+"minigame" = "󱎓"                         # nf-md-nintendo_game_boy U+F1393
+"hivemind.home" = "󱃎"                    # nf-md-beehive_outline U+F10CE
+"hivemind" = "󱃎"                         # nf-md-beehive_outline U+F10CE
+"schmaspberry.home" = "󱁄"                # nf-md-fruit_grapes U+F1044
+"schmaspberry" = "󱁄"                     # nf-md-fruit_grapes U+F1044
+"spaceforce.home" = "󱓞"                  # nf-md-rocket_launch U+F14DE
+"spaceforce" = "󱓞"                       # nf-md-rocket_launch U+F14DE
+"tarski.home" = "󰿉"                      # nf-md-math_integral_box U+F0FC9
+"tarski" = "󰿉"                           # nf-md-math_integral_box U+F0FC9
+"unkernel.home" = "󰞸"                    # nf-md-corn U+F07B8
+"unkernel" = "󰞸"                         # nf-md-corn U+F07B8
+
+[directory]
+# ASCII: the defaults are an ellipsis of ambiguous width and a lock emoji 2 cells wide.
+truncation_symbol = ".../"
+read_only = " ro"
+substitutions = [
+  # Match complete path components so names such as "MyDocuments" remain unchanged.
+  { from = '(^|[/\\])Documents([/\\]|$)', to = '${1}󰈙${2}', regex = true },       # nf-md-file_document U+F0219
+  { from = '(^|[/\\])Downloads([/\\]|$)', to = '${1}󰇚${2}', regex = true },       # nf-md-download U+F01DA
+  { from = '(^|[/\\])Music([/\\]|$)', to = '${1}󰝚${2}', regex = true },           # nf-md-music U+F075A
+  { from = '(^|[/\\])Pictures([/\\]|$)', to = '${1}󰋩${2}', regex = true },        # nf-md-image U+F02E9
+  { from = '(^|[/\\])Developer([/\\]|$)', to = '${1}󰲋${2}', regex = true },       # nf-md-code_braces_box U+F0C8B
+  { from = '(^|[/\\])Movies([/\\]|$)', to = '${1}󰿎${2}', regex = true },          # nf-md-filmstrip U+F0FCE
+  { from = '(^|[/\\])Dropbox([/\\]|$)', to = '${1}󰇣${2}', regex = true },         # nf-md-dropbox U+F01E3
+  { from = '(^|[/\\])Games([/\\]|$)', to = '${1}󰊗${2}', regex = true },           # nf-md-gamepad_variant U+F0297
+  { from = '(^|[/\\])projects([/\\]|$)', to = '${1}󰅩${2}', regex = true },        # nf-md-code_braces U+F0169
+  { from = '(^|[/\\])Desktop([/\\]|$)', to = '${1}󰇤${2}', regex = true },         # nf-md-desktop_mac U+F01E4
+  { from = '(^|[/\\])Applications([/\\]|$)', to = '${1}󰀻${2}', regex = true },    # nf-md-apps U+F003B
+  { from = '(^|[/\\])Library([/\\]|$)', to = '${1}󰂺${2}', regex = true },         # nf-md-book_open_variant U+F00BA
+  { from = '(^|[/\\])Public([/\\]|$)', to = '${1}󰖟${2}', regex = true },          # nf-md-earth U+F059F
+  { from = '(^|[/\\])OneDrive - UCSF([/\\]|$)', to = '${1}󰁯${2}', regex = true }, # nf-md-cloud U+F006F
+  { from = '(^|[/\\])Reading([/\\]|$)', to = '${1}󰂿${2}', regex = true },         # nf-md-book_open_page_variant U+F00BF
+  { from = '(^|[/\\])Camera Uploads([/\\]|$)', to = '${1}󰄀${2}', regex = true },  # nf-md-camera U+F0100
+]
+
+[git_branch]
+format = "[$symbol$branch(:$remote_branch)]($style) "
+truncation_length = 24
+truncation_symbol = "."
+
+[git_status]
+format = "([$all_status$ahead_behind]($style) )"
+
+[conda]
+format = "[$symbol$environment]($style) "
+symbol = " "
+ignore_base = false
+
+# Only an active virtualenv shows; version detection from project files is off.
+[python]
+format = "([$virtualenv]($style) )"
+detect_extensions = []
+detect_files = []
+
+[cmd_duration]
+format = "[$duration]($style) "
+show_notifications = true
+min_time_to_notify = 45000
