@@ -23,7 +23,7 @@ tools/
   step.sh                   # Sourced helper: step "label" cmd prints one result line, spinner on a terminal
   artifacts/                # Source-of-truth config files copied to target machine
     dot-bashrc, dot-aliases, dot-tmux.conf, dot-zshrc, dot-ssh-config
-    dot-config-nvim/        # Managed LazyVim config (deployed with per-file backups)
+    dot-config-nvim/        # Managed LazyVim config (changed files overwrite the live ones)
     public_keys/            # All host SSH pubkeys -> aggregated into authorized_keys
     brew.lst, cask.lst      # macOS Homebrew package lists
   rdp/                      # GNOME headless RDP setup (GDM autologin, TLS, display fix service)
@@ -41,7 +41,7 @@ theme/                      # Terminal theme files (Kitty, Ghostty, macOS Termin
 
 ## Key Patterns
 
-- **Artifacts are canonical.** Files in `tools/artifacts/` are the source of truth. Most get copied wholesale to the target machine (e.g., `cat artifacts/dot-bashrc > ~/.bashrc`). Neovim deployment backs up changed managed files and preserves live-only files and `lazy-lock.json`. Edit the artifact, not the deployed file.
+- **Artifacts are canonical.** Files in `tools/artifacts/` are the source of truth. Most get copied wholesale to the target machine (e.g., `cat artifacts/dot-bashrc > ~/.bashrc`). Neovim deployment overwrites changed managed files without a backup and preserves live-only files and `lazy-lock.json`. Edit the artifact, not the deployed file.
 - **Global agent instructions live in a gist, not this repo** — they govern every machine and project, so vendoring them here would couple a universal file to one repo. `setup-cli.sh` fetches once and copies the same document unchanged to both `~/.claude/CLAUDE.md` (Claude Code ignores AGENTS.md) and `~/.codex/AGENTS.md` (codex ignores CLAUDE.md). Edit with `gh gist edit 310a389a659acf37a6b13675a92a2438 -f CLAUDE.md <file>`.
 - **Agent settings remain user-managed.** Setup installs Ponytail and Terse through each CLI and does not manage model, reasoning, approval, or runtime preferences.
 - **SSH key management.** Each host generates an ed25519 key named `client_key`. Its pubkey is committed to `artifacts/public_keys/<hostname>.pub`. All pubkeys are aggregated into `~/.ssh/authorized_keys` on every run.

@@ -75,9 +75,8 @@ echo "✅ Dotfiles, git, SSH"
 
 ## NVIM CONFIG
 # Runs on the default Python that setup-cli.sh installs through uv.
-uv run --script ./deploy-nvim-config.py \
-  artifacts/dot-config-nvim "${XDG_CONFIG_HOME:-$HOME/.config}/nvim" \
-  "${XDG_STATE_HOME:-$HOME/.local/state}/nvim-config-backup"
+step "Neovim config" uv run --script ./deploy-nvim-config.py \
+  artifacts/dot-config-nvim "${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
 
 ## AGENT CLI'S (host-only: claude + ntn; codex is installed by setup-cli.sh)
 agent_clis() {
@@ -114,3 +113,4 @@ if [[ -n "${RDP_PASSWORD:-}" ]]; then
 fi
 echo "│                              │"
 echo "└──────────────────────────────┘"
+echo ""

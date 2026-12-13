@@ -21,7 +21,7 @@ aarch64 | arm64)
   ;;
 esac
 
-echo "Detected architecture: $ARCH"
+echo "Detected: $ARCH"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
@@ -35,9 +35,7 @@ if [ "$HYPERCUBE" != 1 ] && [ "$(systemctl get-default 2>/dev/null)" = "graphica
   GUI=1
 fi
 if [ "$HYPERCUBE" = 1 ]; then
-  echo "hypercube detected, CLI-only setup..."
-elif [ "$GUI" = 1 ]; then
-  echo "Graphical target detected, including GUI apps..."
+  echo "Detected: hyper.cube"
 fi
 
 ## GPU ACCESS
@@ -316,7 +314,6 @@ if [ "$HYPERCUBE" != 1 ] && dpkg -l gdm3 &>/dev/null; then
     echo "$FIXRDP_OUTPUT" >&2
   fi
 fi
-
 
 ## RUN COMMON SETUP
 ./setup-common.sh

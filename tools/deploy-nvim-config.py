@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Deploy managed Neovim files without pruning local files or copying lockfiles.
 
-Keep one previous version of each replaced file in a separate backup directory.
-Identical files and their backups are left untouched.
-Parent directories are resolved; symlinks at or below the three roots are rejected.
+Changed files replace their live counterparts; identical files are left untouched.
+Parent directories are resolved; symlinks at or below the two roots are rejected.
 
-    deploy-nvim-config.py <artifact-directory> <live-directory> <backup-directory>
+    deploy-nvim-config.py <artifact-directory> <live-directory>
 """
 import os
 from pathlib import Path
@@ -37,16 +36,16 @@ def copy_atomic(source, destination):
         temporary_path.unlink(missing_ok=True)
 
 
-def deploy(source, live, backup):
-    roots = [Path(path).absolute() for path in (source, live, backup)]
+def deploy(source, live):
+    roots = [Path(path).absolute() for path in (source, live)]
     resolved = [root.resolve() for root in roots]
     for index, root in enumerate(resolved):
         for other in resolved[index + 1:]:
             if root.is_relative_to(other) or other.is_relative_to(root):
-                raise ValueError("artifact, live, and backup directories must not overlap")
+                raise ValueError("artifact and live directories must not overlap")
     for root in roots:
         check_path(root, root, directory=True)
-    source, live, backup = resolved
+    source, live = resolved
     if not source.is_dir():
         raise ValueError(f"artifact directory not found: {source}")
 
@@ -58,26 +57,16 @@ def deploy(source, live, backup):
         if artifact.is_file():
             relative = artifact.relative_to(source)
             destination = live / relative
-            previous = backup / relative
             check_path(destination, live)
-            check_path(previous, backup)
-            files.append((artifact, destination, previous))
+            files.append((artifact, destination))
 
-    installed = updated = 0
-    for artifact, destination, previous in files:
-        if destination.exists():
-            if artifact.read_bytes() == destination.read_bytes():
-                continue
-            copy_atomic(destination, previous)
-            updated += 1
-        else:
-            installed += 1
-        copy_atomic(artifact, destination)
-    print(f"Neovim config: {installed} installed, {updated} updated; backups: {backup}")
+    for artifact, destination in files:
+        if not destination.exists() or artifact.read_bytes() != destination.read_bytes():
+            copy_atomic(artifact, destination)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    if len(sys.argv) != 3:
         sys.exit(__doc__.strip())
     try:
         deploy(*sys.argv[1:])
