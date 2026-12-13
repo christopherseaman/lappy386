@@ -12,7 +12,6 @@ ncdu
 neovim
 # nvm
 # ollama
-# python     # dependency only (yt-dlp pulls it in); uv installs the default Python
 # rclone
 ripgrep
 # starship
@@ -22,7 +21,6 @@ tmux
 unar
 # transmission-cli
 # uv
-yt-dlp
 zoxide
 zsh-autosuggestions
 zsh-syntax-highlighting

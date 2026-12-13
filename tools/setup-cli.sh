@@ -1,6 +1,6 @@
 #!/bin/bash
 # setup-cli.sh — user-level CLI/dev layer:
-# the starship prompt and on-demand toolchains (asdf, uv and its default Python, codex).
+# the starship prompt and toolchains (asdf and Node, uv and its default Python, yt-dlp, deno, codex).
 #
 # Runs as the invoking user with NO sudo — system packages (apt/brew) and host-only config
 # (shell dotfiles, git identity, SSH, DNS, nvim, claude) are the caller's responsibility. Idempotent.
@@ -29,6 +29,12 @@ PYTHON_VERSION=3.14
 uv python install --quiet --preview-features python-install-default --default --upgrade "$PYTHON_VERSION" \
   && uv python pin --quiet --global "$PYTHON_VERSION" \
   || echo "uv: default Python $PYTHON_VERSION setup failed" >&2
+
+## yt-dlp and Deno, the JavaScript runtime yt-dlp needs for YouTube. Both come from PyPI
+## through uv on every host; --upgrade keeps them current on each run.
+uv tool install --quiet --upgrade deno \
+  && uv tool install --quiet --upgrade "yt-dlp[default]" \
+  || echo "uv: yt-dlp/deno install failed" >&2
 
 ## asdf (Node version manager) and Node LTS
 if ! command -v asdf >/dev/null 2>&1; then

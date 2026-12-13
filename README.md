@@ -26,7 +26,7 @@ These read `artifacts/` by relative path, so run them from `tools/`:
 - **Debian/Ubuntu**: `cd tools && ./setup-debian.sh`
 - **macOS**: `cd tools && ./setup-macos.sh`
 - **Common configuration**: `cd tools && ./setup-common.sh` (bash and zsh dotfiles, git, SSH, nvim, Ponytail and Terse for Claude + Codex)
-- **Shared CLI layer**: `cd tools && ./setup-cli.sh` (starship, asdf, uv with a default Python, codex)
+- **Shared CLI layer**: `cd tools && ./setup-cli.sh` (starship, asdf with Node LTS, uv with a default Python, yt-dlp, deno, codex)
 - **Agent extras for Claude and Codex**: `cd tools && ./agents.sh mcp [notion|atlassian|ucsf-confluence]` (MCP servers, interactive), `./agents.sh plugins` (Ponytail and Terse, also run by setup-common.sh)
 
 Claude and Codex settings remain user-managed; setup does not merge agent settings.
