@@ -8,7 +8,7 @@
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.asdf/shims:$PATH"
 mkdir -p ~/.local/bin ~/.config
 
 ## Starship prompt (user-level install, no sudo)
@@ -30,8 +30,7 @@ uv python install --quiet --preview-features python-install-default --default --
   && uv python pin --quiet --global "$PYTHON_VERSION" \
   || echo "uv: default Python $PYTHON_VERSION setup failed" >&2
 
-## asdf (Node version manager; installs the manager and its nodejs plugin only, Node itself
-## comes on demand with `asdf install nodejs lts && asdf set -u nodejs lts`)
+## asdf (Node version manager) and Node LTS
 if ! command -v asdf >/dev/null 2>&1; then
   case "$(uname -m)" in x86_64) asdf_arch=amd64 ;; *) asdf_arch=arm64 ;; esac
   asdf_os="$(uname -s | tr '[:upper:]' '[:lower:]')"
@@ -44,10 +43,15 @@ fi
 if command -v asdf >/dev/null 2>&1 && ! asdf plugin list 2>/dev/null | grep -qx nodejs; then
   asdf plugin add nodejs >/dev/null || echo "asdf: nodejs plugin install failed" >&2
 fi
+# Hosts that already have a node keep it; hypercube images provide their own.
+if [ ! -f /etc/hypercube ] && ! command -v node >/dev/null 2>&1; then
+  { asdf install nodejs lts && asdf set -u nodejs lts; } >/dev/null 2>&1 \
+    || echo "asdf: Node LTS install failed" >&2
+fi
 
 ## Codex CLI
 if command -v codex >/dev/null 2>&1; then
-  codex update || echo "Codex update failed; continuing with the existing installation." >&2
+  codex update >/dev/null || echo "Codex update failed; continuing with the existing installation." >&2
 else
   # New installs use the project-standard user bin directory.
   curl -fsSL https://chatgpt.com/codex/install.sh | \

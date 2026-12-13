@@ -37,8 +37,8 @@ per file in `${XDG_STATE_HOME:-$HOME/.local/state}/nvim-config-backup`. Identica
 leave files and backups untouched; files removed from the repo are not pruned live.
 Avante defaults to the Claude provider with a Pro/Max subscription; sign in once with
 `:Avante claude login`. ChatGPT subscription (`:Avante chatgpt login`) and Copilot are
-configured too and selected by one line in `lua/plugins/ai.lua`. Setup installs no Node;
-`asdf install nodejs lts && asdf set -u nodejs lts` adds it on demand.
+configured too and selected by one line in `lua/plugins/ai.lua`. Setup installs Node LTS
+through asdf on hosts without a `node`; hosts with `/etc/hypercube` skip it.
 
 ## Host-Specific Configurations
 
