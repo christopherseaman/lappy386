@@ -23,7 +23,7 @@ $character"""
 [hostname]
 ssh_only = false
 format = "[$hostname]($style) "
-style = "bold yellow"
+style = "bold bright-yellow"
 
 [hostname.aliases]
 "DEB-5670H9F-LT" = "󱔎"                   # nf-md-snake U+F150E (plissken)
