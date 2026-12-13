@@ -1,0 +1,3 @@
+#!/bin/sh
+# Draw Things gRPC image-generation server (macOS; installed to ~/.local/bin by setup-macos.sh)
+exec gRPCServerCLI-macOS "$HOME/Library/Containers/com.liuliu.draw-things/Data/Documents/Models" --port 7000 "$@"

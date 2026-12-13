@@ -104,8 +104,8 @@ command -v starship >/dev/null && eval "$(starship completions zsh)"
 # Set up fzf key bindings and fuzzy completion
 command -v fzf >/dev/null && source <(fzf --zsh)
 
-# Pretty greeting!
-command -v fastfetch >/dev/null && fastfetch
+# Pretty greeting! (login shells only, never on hypercube hosts; see ~/.aliases)
+fastfetch_greeting
 
 # Initialize starship prompt
 command -v starship >/dev/null && eval "$(starship init zsh)"

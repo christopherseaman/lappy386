@@ -38,7 +38,7 @@ echo "Generating favicon files from source..."
 WORK_DIR=$(mktemp -d)
 trap "rm -rf $WORK_DIR" EXIT
 
-python3 - "$SOURCE_PNG" "$WORK_DIR" <<'PYEOF'
+uv run --no-project --with pillow python - "$SOURCE_PNG" "$WORK_DIR" <<'PYEOF'
 import sys, base64, io
 from PIL import Image
 

@@ -2,6 +2,10 @@
 # see /usr/share/doc/bash/examples/startup-files (in the package bash-doc)
 # for examples
 
+# User's private bin first on PATH. Above the guard so `ssh host <command>`, which reads this
+# file without being interactive, finds ~/.local/bin tools too. Nothing above the guard may print.
+export PATH="$HOME/.local/bin:$PATH"
+
 # If not running interactively, don't do anything
 case $- in
 *i*) ;;
@@ -10,9 +14,6 @@ esac
 
 # Let the login profile detect when it has already sourced these settings.
 LAPPY386_BASHRC_LOADED=1
-
-# User's private bin on PATH early, before the tool inits below resolve their binaries.
-export PATH="$HOME/.local/bin:$PATH"
 
 if command -v nvim >/dev/null 2>&1; then
     export EDITOR='nvim'

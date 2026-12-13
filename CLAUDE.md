@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Repo Does
 
-lappy386 is a machine provisioning toolkit. `./setup.sh` detects the OS (Debian/Ubuntu or macOS; other distros exit unsupported) and runs the appropriate platform script, which then calls `setup-common.sh` for host config (bash and zsh dotfiles, git, SSH keys, nvim, Claude Code, Notion CLI), which in turn calls `setup-cli.sh` for the user-level layer (starship, nvm, uv, golang, codex, global agent instructions).
+lappy386 is a machine provisioning toolkit. `./setup.sh` detects the OS (Debian/Ubuntu or macOS; other distros exit unsupported) and runs the appropriate platform script, which then calls `setup-common.sh` for host config (bash and zsh dotfiles, git, SSH keys, nvim, Claude Code, Notion CLI), which in turn calls `setup-cli.sh` for the user-level layer (starship, nvm, uv, codex, global agent instructions).
 
 **Idempotency is a core design goal.** Re-running `setup.sh` on an already-provisioned machine should update to latest settings without breaking anything. Most scripts use `command -v` / `dpkg -l` guards to skip already-installed software. When adding new setup steps, follow this pattern.
 
@@ -16,8 +16,8 @@ tools/
   setup-debian.sh           # Debian/Ubuntu: apt packages, neovim, fonts, VM tools, RDP, Firefox
   setup-macos.sh            # macOS: Homebrew, Ghostty config, Dock prefs
   setup-common.sh           # Host-only: dotfiles, git, SSH, nvim config, Claude/Notion CLIs, Ponytail and Terse plugins
-  setup-cli.sh              # User-level, no sudo: starship, nvm, uv, golang,
-                            #   codex, and the global agent instructions (see below)
+  setup-cli.sh              # User-level, no sudo: starship, nvm, uv, codex,
+                            #   and the global agent instructions (see below)
   setup-firefox.sh          # Mozilla apt repo Firefox (replaces snap)
   setup-claude-mcp.sh       # Interactive: configures Notion/Atlassian MCP servers for Claude
   artifacts/                # Source-of-truth config files copied to target machine

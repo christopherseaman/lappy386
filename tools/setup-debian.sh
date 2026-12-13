@@ -62,13 +62,14 @@ fi
 ## Package Update and Install
 sudo apt update --quiet -qq
 sudo apt full-upgrade --quiet -qq -y --allow-change-held-packages
-# CLI packages from artifacts/apt-cli.lst plus gh (its apt repo is configured here),
-# wget (used for release downloads) and rsync (required by Zed for self-updates).
-# Non-hypercube hosts also get the ssh server. GUI hosts also get desktop fonts and
-# x11-utils (used by the ChromeOS Zed launcher).
+# CLI packages from artifacts/apt-cli.lst plus gh (its apt repo is configured here)
+# and wget (used for release downloads). Non-hypercube hosts also get the ssh server,
+# rsync (Zed self-updates, hosts/carnac/migrate-home.sh) and unar (the extract function;
+# it pulls in GNUstep and ICU). GUI hosts also get desktop fonts and x11-utils (used by
+# the ChromeOS Zed launcher).
 mapfile -t APT_PACKAGES < <(grep -vE '^[[:space:]]*#|^[[:space:]]*$' "$SCRIPT_DIR/artifacts/apt-cli.lst")
-APT_PACKAGES+=(gh wget rsync)
-[ "$HYPERCUBE" = 1 ] || APT_PACKAGES+=(openssh-server)
+APT_PACKAGES+=(gh wget)
+[ "$HYPERCUBE" = 1 ] || APT_PACKAGES+=(openssh-server rsync unar)
 if [ "$GUI" = 1 ]; then
   APT_PACKAGES+=(fontconfig fonts-symbola x11-utils)
 fi
@@ -194,24 +195,46 @@ if [ "$GUI" = 1 ]; then
   fi
 fi
 
-# Install or update Neovim from GitHub releases (always ensure latest)
+# Install or update Neovim from the latest GitHub release tarball. The installed Neovim is
+# replaced only after a readable tarball has arrived. An unreachable GitHub or a failed
+# download keeps it quietly; a release without a tarball for this host is an error.
 NVIM_LATEST=$(curl -s https://api.github.com/repos/neovim/neovim/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
 NVIM_CURRENT=$(nvim --version 2>/dev/null | head -1 | sed -E 's/NVIM //' || true)
-if [ "$NVIM_CURRENT" != "$NVIM_LATEST" ]; then
-  wget -q "https://github.com/neovim/neovim/releases/download/${NVIM_LATEST}/nvim-${NVIM_ARCH}.tar.gz" -O /tmp/nvim.tar.gz
-  sudo rm -rf /opt/nvim-${NVIM_ARCH}
-  sudo tar -xzf /tmp/nvim.tar.gz -C /opt
-  sudo ln -sf /opt/nvim-${NVIM_ARCH}/bin/nvim /usr/local/bin/nvim
-  rm /tmp/nvim.tar.gz
+NVIM_URL="https://github.com/neovim/neovim/releases/download/${NVIM_LATEST}/nvim-${NVIM_ARCH}.tar.gz"
+if [ -z "$NVIM_LATEST" ]; then
+  echo "Neovim: GitHub release lookup failed, keeping ${NVIM_CURRENT:-no} installed version." >&2
+elif [ "$NVIM_CURRENT" != "$NVIM_LATEST" ]; then
+  wget -q "$NVIM_URL" -O /tmp/nvim.tar.gz
+  case $? in
+  0)
+    if tar -tzf /tmp/nvim.tar.gz >/dev/null 2>&1; then
+      sudo rm -rf /opt/nvim-${NVIM_ARCH}
+      sudo tar -xzf /tmp/nvim.tar.gz -C /opt
+      sudo ln -sf /opt/nvim-${NVIM_ARCH}/bin/nvim /usr/local/bin/nvim
+    else
+      echo "Neovim: $NVIM_LATEST download is not a readable archive, keeping ${NVIM_CURRENT:-no} installed version." >&2
+    fi
+    ;;
+  8) # wget: the server answered with an HTTP error, for a release asset usually 404
+    echo "ERROR: Neovim $NVIM_LATEST not installed, GitHub refused $NVIM_URL (no tarball for this host?)" >&2
+    ;;
+  *)
+    echo "Neovim: download of $NVIM_LATEST failed, keeping ${NVIM_CURRENT:-no} installed version." >&2
+    ;;
+  esac
 fi
+rm -f /tmp/nvim.tar.gz
 
-## Install or update fastfetch from GitHub releases (apt version lags upstream)
-FASTFETCH_LATEST=$(curl -s https://api.github.com/repos/fastfetch-cli/fastfetch/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
-FASTFETCH_CURRENT=$(fastfetch --version 2>/dev/null | awk '{print $2}' || true)
-if [ "$FASTFETCH_CURRENT" != "$FASTFETCH_LATEST" ]; then
-  wget -q "https://github.com/fastfetch-cli/fastfetch/releases/download/${FASTFETCH_LATEST}/fastfetch-linux-${FASTFETCH_ARCH}.deb" -O /tmp/fastfetch.deb
-  sudo apt install --quiet -qq -y --allow-change-held-packages /tmp/fastfetch.deb
-  rm /tmp/fastfetch.deb
+## Install or update fastfetch from GitHub releases (apt version lags upstream).
+## hypercube hosts skip it; their shells skip the greeting too.
+if [ "$HYPERCUBE" != 1 ]; then
+  FASTFETCH_LATEST=$(curl -s https://api.github.com/repos/fastfetch-cli/fastfetch/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+  FASTFETCH_CURRENT=$(fastfetch --version 2>/dev/null | awk '{print $2}' || true)
+  if [ -n "$FASTFETCH_LATEST" ] && [ "$FASTFETCH_CURRENT" != "$FASTFETCH_LATEST" ]; then
+    wget -q "https://github.com/fastfetch-cli/fastfetch/releases/download/${FASTFETCH_LATEST}/fastfetch-linux-${FASTFETCH_ARCH}.deb" -O /tmp/fastfetch.deb
+    sudo apt install --quiet -qq -y --allow-change-held-packages /tmp/fastfetch.deb
+    rm /tmp/fastfetch.deb
+  fi
 fi
 
 ## INSTALL NERD FONTS (skip if already present)

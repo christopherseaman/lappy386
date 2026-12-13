@@ -1,25 +1,39 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["jeepney"]
+# ///
 """
 Disable the virtual headless monitor and make RDP display primary.
 Run when RDP connection is detected.
 """
-import dbus
 import fcntl
 import os
 import sys
-import time
+
+from jeepney import DBusAddress, new_method_call
+from jeepney.io.blocking import open_dbus_connection
+from jeepney.wrappers import unwrap_msg
 
 IFACE = 'org.gnome.Mutter.DisplayConfig'
+DISPLAY_CONFIG = DBusAddress('/org/gnome/Mutter/DisplayConfig', bus_name=IFACE, interface=IFACE)
 LOCKFILE = '/tmp/fix-rdp.lock'
 
+def call(bus, method, signature=None, body=()):
+    """Call a DisplayConfig method; an error reply or 25 s without one raises."""
+    message = new_method_call(DISPLAY_CONFIG, method, signature, body)
+    return unwrap_msg(bus.send_and_get_reply(message, timeout=25))
+
 def get_state():
-    bus = dbus.SessionBus()
-    obj = bus.get_object(IFACE, '/org/gnome/Mutter/DisplayConfig')
-    state = obj.GetCurrentState(dbus_interface=IFACE)
-    return obj, state[0], state[1], state[2]
+    # jeepney needs the address in the environment; libdbus used to fall back to this socket.
+    os.environ.setdefault('DBUS_SESSION_BUS_ADDRESS',
+                          f"unix:path={os.environ.get('XDG_RUNTIME_DIR', f'/run/user/{os.getuid()}')}/bus")
+    bus = open_dbus_connection(bus='SESSION')
+    state = call(bus, 'GetCurrentState')
+    return bus, state[0], state[1], state[2]
 
 def fix_rdp_displays():
-    obj, serial, monitors, logical_monitors = get_state()
+    bus, serial, monitors, logical_monitors = get_state()
 
     rdp = None
     others = []
@@ -80,13 +94,12 @@ def fix_rdp_displays():
     )]
 
     try:
-        obj.ApplyMonitorsConfig(
+        call(bus, 'ApplyMonitorsConfig', 'uua(iiduba(ssa{sv}))a{sv}', (
             serial,
             1,  # method 1 = temporary, no prompt, reverts on logout
             new_logical_monitors,
             {},
-            dbus_interface=IFACE,
-        )
+        ))
         print(f"Success: {connector} is now the only display")
     except Exception as e:
         print(f"ApplyMonitorsConfig failed: {e}")

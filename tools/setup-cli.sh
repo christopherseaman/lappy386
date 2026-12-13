@@ -1,6 +1,6 @@
 #!/bin/bash
 # setup-cli.sh — user-level CLI/dev layer:
-# the starship prompt and on-demand toolchains (nvm, uv, golang, codex).
+# the starship prompt and on-demand toolchains (nvm, uv and its default Python, codex).
 #
 # Runs as the invoking user with NO sudo — system packages (apt/brew) and host-only config
 # (shell dotfiles, git identity, SSH, DNS, nvim, claude) are the caller's responsibility. Idempotent.
@@ -22,36 +22,19 @@ if command -v uv >/dev/null 2>&1; then
 else
   curl -LsSf https://astral.sh/uv/install.sh | sh -s -- --quiet
 fi
+# Default Python: --default puts python, python3 and python3.x in ~/.local/bin for the shell,
+# --upgrade keeps the patch release current, and the global pin makes uv itself (uv run,
+# uv venv) pick the same version outside projects that require another one.
+PYTHON_VERSION=3.14
+uv python install --quiet --preview-features python-install-default --default --upgrade "$PYTHON_VERSION" \
+  && uv python pin --quiet --global "$PYTHON_VERSION" \
+  || echo "uv: default Python $PYTHON_VERSION setup failed" >&2
 
 ## nvm (Node version manager — install manager only; node pulled on demand with `nvm install`)
 export NVM_DIR="$HOME/.config/nvm"
 if [ ! -s "$NVM_DIR/nvm.sh" ]; then
   mkdir -p "$NVM_DIR"
   curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash >/dev/null
-fi
-
-## golang (user-level tarball to ~/.local/go, arch-aware; toolchain for on-demand builds)
-GO_OS="linux"; [[ "${OSTYPE:-}" == darwin* ]] && GO_OS="darwin"
-case "$(uname -m)" in
-  x86_64|amd64) GO_ARCH="amd64" ;;
-  aarch64|arm64) GO_ARCH="arm64" ;;
-  *) GO_ARCH="" ;;
-esac
-if [ -n "$GO_ARCH" ]; then
-  GO_VER="$(curl -fsSL 'https://go.dev/VERSION?m=text' 2>/dev/null | head -1 || true)"
-  if [ -n "$GO_VER" ] && [ "$("$HOME/.local/go/bin/go" version 2>/dev/null | awk '{print $3}')" != "$GO_VER" ]; then
-    if curl -fsSL "https://go.dev/dl/${GO_VER}.${GO_OS}-${GO_ARCH}.tar.gz" -o /tmp/go.tgz 2>/dev/null; then
-      rm -rf "$HOME/.local/go"
-      tar -C "$HOME/.local" -xzf /tmp/go.tgz || echo "Go: extract failed" >&2
-      rm -f /tmp/go.tgz
-    else
-      echo "Go: download failed, skipping" >&2
-    fi
-  fi
-  if [ -x "$HOME/.local/go/bin/go" ]; then
-    ln -sf "$HOME/.local/go/bin/go" ~/.local/bin/go
-    ln -sf "$HOME/.local/go/bin/gofmt" ~/.local/bin/gofmt
-  fi
 fi
 
 ## Codex CLI

@@ -12,13 +12,14 @@ ncdu
 neovim
 # nvm
 # ollama
-python
+# python     # dependency only (yt-dlp pulls it in); uv installs the default Python
 # rclone
 ripgrep
 # starship
 # stress-ng
 # tailscale
 tmux
+unar
 # transmission-cli
 # uv
 yt-dlp

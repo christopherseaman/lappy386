@@ -41,5 +41,9 @@ defaults write com.apple.dock magnification -bool true
 defaults write com.apple.dock largesize -int 128
 killall Dock
 
+## Scripts for ~/.local/bin
+mkdir -p ~/.local/bin
+install -m 0755 artifacts/grpc ~/.local/bin/grpc
+
 ## RUN COMMON SETUP
 ./setup-common.sh

@@ -1,7 +1,17 @@
-# fastfetch greeting function
+# fastfetch greeting for login shells (new terminals and tmux panes), bash or zsh.
+# hypercube hosts never run it.
 fastfetch_greeting() {
+  [ -f /etc/hypercube ] && return 0
   command -v fastfetch >/dev/null 2>&1 || return 0
-  shopt -q login_shell && fastfetch --logo gnu
+  if [ -n "${ZSH_VERSION:-}" ]; then
+    [[ -o login ]] || return 0
+  else
+    shopt -q login_shell || return 0
+  fi
+  case "$OSTYPE" in
+  linux*) fastfetch --logo gnu ;;
+  *) fastfetch ;;
+  esac
 }
 
 # update more easily
@@ -10,11 +20,11 @@ alias sup="sudo apt update && sudo apt full-upgrade -y --allow-change-held-packa
 # ls aliases
 if command -v lsd &>/dev/null; then
   alias ls=lsd
+  alias tree='lsd --tree'
 fi
 alias ll='ls -alF'
 alias la='ls -A'
 alias l='ls -CF'
-alias tree='lsd --tree'
 
 if command -v rg &>/dev/null; then
   alias rg='rg --smart-case'
@@ -31,11 +41,8 @@ elif command -v fdfind &>/dev/null; then
   alias fdi='fdfind --no-ignore --hidden --follow'
 fi
 
-# Better cat with syntax highlighting
-if command -v bat &>/dev/null; then
-  alias cat='bat --style=plain --paging=always'
-elif command -v batcat &>/dev/null; then
-  alias cat='batcat --style=plain --paging=always'
+# Debian ships bat as batcat
+if ! command -v bat &>/dev/null && command -v batcat &>/dev/null; then
   alias bat='batcat'
 fi
 
@@ -44,50 +51,12 @@ if command -v delta &>/dev/null; then
   export GIT_PAGER='delta'
 fi
 
-# FZF-powered aliases if available
-if command -v fzf &>/dev/null; then
-  # History search with fzf
-  alias h='history | fzf --tac'
-
-  # Open file in editor using fzf
-  fe() {
-    local files
-    IFS=$'\n' files=($(fzf --query="$1" --multi --select-1 --exit-0))
-    [[ -n "$files" ]] && ${EDITOR:-vim} "${files[@]}"
-  }
-
-  # Kill process using fzf
-  fkill() {
-    local pid
-    pid=$(ps -ef | sed 1d | fzf -m | awk '{print $2}')
-    if [ "x$pid" != "x" ]; then
-      echo $pid | xargs kill -${1:-9}
-    fi
-  }
-else
-  # Fallback history search
-  alias h='history | grep'
-fi
-
-# Extract various archive formats
+# Extract any archive (zip, rar, 7z, tar.*, ...) with unar; hosts without it fall back to tar.
 extract() {
-  if [ -f "$1" ]; then
-    case "$1" in
-    *.tar.bz2) tar xjf "$1" ;;
-    *.tar.gz) tar xzf "$1" ;;
-    *.bz2) bunzip2 "$1" ;;
-    *.rar) unrar e "$1" ;;
-    *.gz) gunzip "$1" ;;
-    *.tar) tar xf "$1" ;;
-    *.tbz2) tar xjf "$1" ;;
-    *.tgz) tar xzf "$1" ;;
-    *.zip) unzip "$1" ;;
-    *.Z) uncompress "$1" ;;
-    *.7z) 7z x "$1" ;;
-    *) echo "'$1' cannot be extracted via extract()" ;;
-    esac
+  if command -v unar >/dev/null 2>&1; then
+    unar "$@"
   else
-    echo "'$1' is not a valid file"
+    tar xf "$@"
   fi
 }
 
@@ -117,6 +86,3 @@ yank() {
 }
 
 alias bye='if [ -n "$TMUX" ]; then tmux detach -P; else exit; fi'
-
-# Draw Things gRPC image-generation server
-alias grpc='gRPCServerCLI-macOS ~/Library/Containers/com.liuliu.draw-things/Data/Documents/Models --port 7000'

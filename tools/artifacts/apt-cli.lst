@@ -10,7 +10,6 @@ fd-find
 fzf
 git
 git-delta
-gnupg
 lsd
 ncdu
 openssh-client
@@ -18,6 +17,7 @@ procps
 ripgrep
 tmux
 zoxide
+# Experimental: zsh and its two plugins are on trial, the login shell stays bash.
 zsh
 zsh-autosuggestions
 zsh-syntax-highlighting

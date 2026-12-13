@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-## User CLI layer (starship, nvm, uv, golang, codex)
+## User CLI layer (starship, nvm, uv, codex)
 ./setup-cli.sh
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -72,8 +72,10 @@ if [ ! -f /etc/hypercube ]; then
 fi
 
 ## NVIM CONFIG
-./setup-codex-acp.sh
-uv run --managed-python --python 3.11 --script ./deploy-nvim-config.py \
+# hypercube hosts skip the Codex ACP adapter, the only step that installs Node (through nvm).
+[ -f /etc/hypercube ] || ./setup-codex-acp.sh
+# Runs on the default Python that setup-cli.sh installs through uv.
+uv run --script ./deploy-nvim-config.py \
   artifacts/dot-config-nvim "${XDG_CONFIG_HOME:-$HOME/.config}/nvim" \
   "${XDG_STATE_HOME:-$HOME/.local/state}/nvim-config-backup"
 
