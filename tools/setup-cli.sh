@@ -35,6 +35,7 @@ uv python install --quiet --preview-features python-install-default --default --
 uv tool install --quiet --upgrade deno \
   && uv tool install --quiet --upgrade "yt-dlp[default]" \
   || echo "uv: yt-dlp/deno install failed" >&2
+mkdir -p ~/.config/yt-dlp && cp artifacts/dot-config-yt-dlp ~/.config/yt-dlp/config
 
 ## asdf (Node version manager) and Node LTS
 if ! command -v asdf >/dev/null 2>&1; then
