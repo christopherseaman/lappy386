@@ -31,13 +31,15 @@ if vim.env.TMUX then
   })
 end
 
--- Copy to system clipboard via OSC 52 escape sequence (works over SSH/tmux)
-vim.api.nvim_create_autocmd("TextYankPost", {
-  callback = function()
-    if vim.v.event.operator == "y" then
-      local text = vim.fn.getreg('"')
-      local base64 = vim.fn.system("base64", text):gsub("\n", "")
-      io.write(string.format("\027]52;c;%s\007", base64))
-    end
-  end,
-})
+-- Copy to system clipboard via OSC 52 escape sequence (works over SSH/tmux).
+-- Disabled on trial: Neovim ships an OSC 52 clipboard provider and LazyVim may already use
+-- it over SSH. Delete this block once yanks reach the clipboard without it; restore it if not.
+-- vim.api.nvim_create_autocmd("TextYankPost", {
+--   callback = function()
+--     if vim.v.event.operator == "y" then
+--       local text = vim.fn.getreg('"')
+--       local base64 = vim.fn.system("base64", text):gsub("\n", "")
+--       io.write(string.format("\027]52;c;%s\007", base64))
+--     end
+--   end,
+-- })

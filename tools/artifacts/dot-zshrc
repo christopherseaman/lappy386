@@ -91,11 +91,6 @@ fi
 export CLICOLOR=1
 export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
 
-# Load ssh-agent and keys
-[ -z "$SSH_AUTH_SOCK" ] && eval $(ssh-agent)
-# Add client key to ssh-agent
-[ -f ~/.ssh/client_key ] && ssh-add ~/.ssh/client_key &> /dev/null
-
 # Command-specific completions
 command -v gh >/dev/null && eval "$(gh completion -s zsh)"
 command -v uv >/dev/null && eval "$(uv generate-shell-completion zsh)"

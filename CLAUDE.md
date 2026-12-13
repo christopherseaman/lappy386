@@ -27,7 +27,6 @@ tools/
     public_keys/            # All host SSH pubkeys -> aggregated into authorized_keys
     brew.lst, cask.lst      # macOS Homebrew package lists
   rdp/                      # GNOME headless RDP setup (GDM autologin, TLS, display fix service)
-  remove-sqrlbot.sh         # Opt-in teardown: remove the retired sqrlbot user/group/home (manual)
 hosts/                      # Per-machine configs and setup scripts
   tarski/                   # Local QEMU/UTM VM (cloud-init via SMBIOS nocloud datasource)
   strongbad/                # ChromeOS Crostini container (LXC + cloud-config)

@@ -74,9 +74,10 @@ fi
 echo "✅ Dotfiles, git, SSH"
 
 ## NVIM CONFIG
-# Runs on the default Python that setup-cli.sh installs through uv.
-step "Neovim config" uv run --script ./deploy-nvim-config.py \
-  artifacts/dot-config-nvim "${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
+# Managed files overwrite their live copies; live-only files and lazy-lock.json stay.
+NVIM_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
+mkdir -p "$NVIM_DIR" && cp -R artifacts/dot-config-nvim/. "$NVIM_DIR/"
+echo "✅ Neovim config"
 
 ## AGENT CLI'S (host-only: claude + ntn; codex is installed by setup-cli.sh)
 agent_clis() {
@@ -99,17 +100,20 @@ step "Claude Code, Notion CLI" agent_clis || true
 ./agents.sh plugins
 
 ## REMINDER
+# tput fails without $TERM (cloud-init); the banner then prints without bold.
+bold=$(tput bold 2>/dev/null || true)
+plain=$(tput sgr0 2>/dev/null || true)
 echo ""
 echo "┌──────────────────────────────┐"
 echo "│                              │"
 if [[ "$OSTYPE" == "darwin"* ]]; then
-  echo "│  Remember to $(tput bold)source .zshrc$(tput sgr0)   │"
+  echo "│  Remember to ${bold}source .zshrc${plain}   │"
 else
-  echo "│  Remember to $(tput bold)source .bashrc$(tput sgr0)  │"
+  echo "│  Remember to ${bold}source .bashrc${plain}  │"
 fi
 if [[ -n "${RDP_PASSWORD:-}" ]]; then
   echo "│                              │"
-  printf "│  RDP password: $(tput bold)%-13s$(tput sgr0)│\n" "$RDP_PASSWORD"
+  printf "│  RDP password: ${bold}%-13s${plain}│\n" "$RDP_PASSWORD"
 fi
 echo "│                              │"
 echo "└──────────────────────────────┘"

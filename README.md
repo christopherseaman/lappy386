@@ -31,9 +31,9 @@ These read `artifacts/` by relative path, so run them from `tools/`:
 
 Claude and Codex settings remain user-managed; setup does not merge agent settings.
 
-Neovim config deployment preserves live-only files and `lazy-lock.json`. Changed
-repo-managed files replace their live counterparts without a backup. Identical reruns
-leave files untouched; files removed from the repo are not pruned live.
+Neovim config deployment preserves live-only files and `lazy-lock.json`. Each run
+copies the repo-managed files over their live counterparts without a backup; files
+removed from the repo are not pruned live.
 Avante defaults to the Claude provider with a Pro/Max subscription; sign in once with
 `:Avante claude login`. ChatGPT subscription (`:Avante chatgpt login`) and Copilot are
 configured too and selected by one line in `lua/plugins/ai.lua`. Setup installs Node LTS

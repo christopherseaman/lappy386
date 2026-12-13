@@ -5,14 +5,10 @@ ARCH=$(uname -m)
 case "$ARCH" in
 x86_64)
   NVIM_ARCH="linux-x86_64"
-  CODE_ARCH="linux-deb-x64"
-  OBSIDIAN_ARCH="amd64"
   FASTFETCH_ARCH="amd64"
   ;;
 aarch64 | arm64)
   NVIM_ARCH="linux-arm64"
-  CODE_ARCH="linux-deb-arm64"
-  OBSIDIAN_ARCH="arm64"
   FASTFETCH_ARCH="aarch64"
   ;;
 *)
@@ -24,6 +20,16 @@ esac
 echo "Detected: $ARCH"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# Zed and other user-level installs land in ~/.local/bin; the install guards must see them.
+export PATH="$HOME/.local/bin:$PATH"
+
+# Latest release tag of a GitHub repo, read from the releases/latest redirect. The API
+# lookup it replaces is limited to 60 requests an hour per address.
+latest_tag() {
+  local url
+  url=$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/$1/releases/latest") || return 1
+  echo "${url##*/}"
+}
 
 ## Host detection. /etc/hypercube marks CLI-only hosts: no GUI apps, ssh server, VM tools,
 ## ChromeOS packages or RDP. Elsewhere, GUI apps and fonts install only on hosts that
@@ -52,14 +58,14 @@ if command -v snap &>/dev/null; then
     sudo snap remove --purge "$pkg" 2>/dev/null
   done
   sudo snap remove --purge snapd 2>/dev/null
-  sudo apt purge --quiet -qq -y --allow-change-held-packages snapd gnome-software-plugin-snap
+  sudo apt-get purge --quiet -qq -y --allow-change-held-packages snapd gnome-software-plugin-snap
   sudo apt-mark hold snapd
   rm -rf ~/snap
 fi
 
 ## Package Update and Install
-sudo apt update --quiet -qq
-sudo apt full-upgrade --quiet -qq -y --allow-change-held-packages
+sudo apt-get update --quiet -qq
+sudo apt-get full-upgrade --quiet -qq -y --allow-change-held-packages
 # CLI packages from artifacts/apt-cli.lst plus gh (its apt repo is configured here)
 # and wget (used for release downloads). Non-hypercube hosts also get the ssh server,
 # rsync (Zed self-updates, hosts/carnac/migrate-home.sh) and unar (the extract function;
@@ -71,26 +77,15 @@ APT_PACKAGES+=(gh wget)
 if [ "$GUI" = 1 ]; then
   APT_PACKAGES+=(fontconfig fonts-symbola x11-utils)
 fi
-sudo apt install --quiet -qq -y --allow-change-held-packages "${APT_PACKAGES[@]}"
-sudo apt autoremove --quiet -qq -y
+sudo apt-get install --quiet -qq -y --allow-change-held-packages "${APT_PACKAGES[@]}"
+sudo apt-get autoremove --quiet -qq -y
 
 ## VM tools (clipboard/resize, host integration)
 if [ "$HYPERCUBE" != 1 ] && systemd-detect-virt --quiet 2>/dev/null; then
   echo "VM detected, installing guest tools..."
   VM_PACKAGES=(qemu-guest-agent)
   [ "$GUI" = 1 ] && VM_PACKAGES+=(spice-vdagent)
-  sudo apt install --quiet -qq -y --allow-change-held-packages "${VM_PACKAGES[@]}"
-fi
-
-## Install VS Code if not present
-if [ "$GUI" = 1 ] && ! command -v code &>/dev/null; then
-  if [[ -n "${CODE_ARCH:-}" ]]; then
-    wget -q -O /tmp/vscode.deb "https://code.visualstudio.com/sha/download?build=stable&os=${CODE_ARCH}"
-    sudo apt install --quiet -qq -y --allow-change-held-packages /tmp/vscode.deb
-    rm /tmp/vscode.deb
-  else
-    echo "  Skipping VS Code: unknown architecture $ARCH"
-  fi
+  sudo apt-get install --quiet -qq -y --allow-change-held-packages "${VM_PACKAGES[@]}"
 fi
 
 ## Install Zed editor if not present
@@ -139,49 +134,6 @@ if [ "$GUI" = 1 ] && [ ! -f "$GHOSTTY_CONFIG" ]; then
   cp "$SCRIPT_DIR/../theme/config.ghostty" "$GHOSTTY_CONFIG"
 fi
 
-# ## Install or update Obsidian
-# OBSIDIAN_LATEST=$(curl -s https://api.github.com/repos/obsidianmd/obsidian-releases/releases/latest | grep '"tag_name":' | sed -E 's/.*"v([^"]+)".*/\1/')
-# if [ "$OBSIDIAN_ARCH" = "amd64" ]; then
-#   OBSIDIAN_CURRENT=$(dpkg-query -W -f='${Version}' obsidian 2>/dev/null || true)
-# else
-#   OBSIDIAN_CURRENT=$(cat "$HOME/.local/share/obsidian/.version" 2>/dev/null || true)
-# fi
-# if [ "$OBSIDIAN_ARCH" = "amd64" ]; then
-#   if [ "$OBSIDIAN_CURRENT" != "$OBSIDIAN_LATEST" ]; then
-#     echo "Installing Obsidian: ${OBSIDIAN_CURRENT:-none} -> $OBSIDIAN_LATEST"
-#     wget -q "https://github.com/obsidianmd/obsidian-releases/releases/download/v${OBSIDIAN_LATEST}/obsidian_${OBSIDIAN_LATEST}_${OBSIDIAN_ARCH}.deb" -O /tmp/obsidian.deb
-#     sudo apt install --quiet -qq -y --allow-change-held-packages /tmp/obsidian.deb
-#     rm /tmp/obsidian.deb
-#   else
-#     echo "Obsidian already at latest ($OBSIDIAN_LATEST), skipping."
-#   fi
-# else
-#   if [ "$OBSIDIAN_CURRENT" != "$OBSIDIAN_LATEST" ]; then
-#     echo "Installing Obsidian: ${OBSIDIAN_CURRENT:-none} -> $OBSIDIAN_LATEST"
-#     wget -q "https://github.com/obsidianmd/obsidian-releases/releases/download/v${OBSIDIAN_LATEST}/obsidian-${OBSIDIAN_LATEST}-${OBSIDIAN_ARCH}.tar.gz" -O /tmp/obsidian.tar.gz
-#     rm -rf "$HOME/.local/share/obsidian"
-#     mkdir -p "$HOME/.local/share/obsidian"
-#     tar -xzf /tmp/obsidian.tar.gz -C "$HOME/.local/share/obsidian" --strip-components=1
-#     rm /tmp/obsidian.tar.gz
-#     echo "$OBSIDIAN_LATEST" >"$HOME/.local/share/obsidian/.version"
-#   else
-#     echo "Obsidian already at latest ($OBSIDIAN_LATEST), skipping."
-#   fi
-#   sudo chown root:root "$HOME/.local/share/obsidian/chrome-sandbox"
-#   sudo chmod 4755 "$HOME/.local/share/obsidian/chrome-sandbox"
-#   ln -sf "$HOME/.local/share/obsidian/obsidian" "$HOME/.local/bin/obsidian"
-#   mkdir -p "$HOME/.local/share/applications"
-#   cat >"$HOME/.local/share/applications/obsidian.desktop" <<DESKTOP
-# [Desktop Entry]
-# Name=Obsidian
-# Exec=$HOME/.local/share/obsidian/obsidian %u
-# Icon=$HOME/.local/share/obsidian/resources/icon.png
-# Type=Application
-# Categories=Office;
-# MimeType=x-scheme-handler/obsidian;
-# DESKTOP
-# fi
-
 ## Firefox from Mozilla apt repo (GUI hosts only; skip on RPi and ChromeOS)
 if [ "$GUI" = 1 ]; then
   if [ -f /etc/rpi-issue ]; then
@@ -198,7 +150,7 @@ fi
 # download keeps it quietly; a release without a tarball for this host is an error.
 install_neovim() {
   local rc=0
-  NVIM_LATEST=$(curl -s https://api.github.com/repos/neovim/neovim/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+  NVIM_LATEST=$(latest_tag neovim/neovim)
   NVIM_CURRENT=$(nvim --version 2>/dev/null | head -1 | sed -E 's/NVIM //' || true)
   NVIM_URL="https://github.com/neovim/neovim/releases/download/${NVIM_LATEST}/nvim-${NVIM_ARCH}.tar.gz"
   if [ -z "$NVIM_LATEST" ]; then
@@ -236,11 +188,11 @@ step "Neovim" install_neovim
 ## Install or update fastfetch from GitHub releases (apt version lags upstream).
 ## hypercube hosts skip it; their shells skip the greeting too.
 install_fastfetch() {
-  FASTFETCH_LATEST=$(curl -s https://api.github.com/repos/fastfetch-cli/fastfetch/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+  FASTFETCH_LATEST=$(latest_tag fastfetch-cli/fastfetch) || return 1
   FASTFETCH_CURRENT=$(fastfetch --version 2>/dev/null | awk '{print $2}' || true)
   if [ -n "$FASTFETCH_LATEST" ] && [ "$FASTFETCH_CURRENT" != "$FASTFETCH_LATEST" ]; then
     wget -q "https://github.com/fastfetch-cli/fastfetch/releases/download/${FASTFETCH_LATEST}/fastfetch-linux-${FASTFETCH_ARCH}.deb" -O /tmp/fastfetch.deb
-    sudo apt install --quiet -qq -y --allow-change-held-packages /tmp/fastfetch.deb || return 1
+    sudo apt-get install --quiet -qq -y --allow-change-held-packages /tmp/fastfetch.deb || return 1
     rm /tmp/fastfetch.deb
   fi
 }
@@ -258,15 +210,16 @@ if [ "$GUI" != 1 ]; then
   : # CLI-only host
 elif [ ${#FONTS_NEEDED[@]} -gt 0 ]; then
   install_fonts() {
-    NERD_FONTS_VERSION=$(curl -s https://api.github.com/repos/ryanoasis/nerd-fonts/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+    local rc=0
     mkdir -p "$FONT_DIR"
     for font in "${FONTS_NEEDED[@]}"; do
-      wget -q "https://github.com/ryanoasis/nerd-fonts/releases/download/${NERD_FONTS_VERSION}/${font}.tar.xz" -O /tmp/${font}.tar.xz
       mkdir -p "$FONT_DIR/$font"
-      tar -xf /tmp/${font}.tar.xz -C "$FONT_DIR/$font"
-      rm /tmp/${font}.tar.xz
+      wget -q "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/${font}.tar.xz" -O "/tmp/${font}.tar.xz" \
+        && tar -xf "/tmp/${font}.tar.xz" -C "$FONT_DIR/$font" || rc=1
+      rm -f "/tmp/${font}.tar.xz"
     done
     fc-cache -f "$FONT_DIR"
+    return "$rc"
   }
   step "Nerd Fonts" install_fonts
 fi
@@ -279,12 +232,12 @@ if grep -q 'VERSION_CODENAME=trixie' /etc/os-release 2>/dev/null; then
   if [ "$HYPERCUBE" != 1 ] && ! grep -rqsE '^[^#]*trixie-backports' /etc/apt/sources.list /etc/apt/sources.list.d/; then
     echo "Trixie detected, enabling backports..."
     sudo cp "$SCRIPT_DIR/artifacts/debian-backports.sources" /etc/apt/sources.list.d/
-    sudo apt update --quiet -qq
+    sudo apt-get update --quiet -qq
   fi
 
   if [ "$HYPERCUBE" != 1 ] && [ -f /dev/.container_token ]; then
     echo "ChromeOS detected, installing ChromeOS packages..."
-    sudo apt install --quiet -qq -y --allow-change-held-packages \
+    sudo apt-get install --quiet -qq -y --allow-change-held-packages \
       cros-apt-config \
       cros-logging \
       cros-pipe-config \

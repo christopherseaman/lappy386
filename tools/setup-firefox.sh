@@ -12,7 +12,7 @@ if [ ! -f /etc/apt/sources.list.d/mozilla.sources ]; then
 
   ## Remove distro Firefox so Mozilla's version installs cleanly
   if dpkg -l firefox 2>/dev/null | grep -q '^ii'; then
-    sudo apt purge --quiet -qq -y firefox
+    sudo apt-get purge --quiet -qq -y firefox
   fi
 
   ## Set up Mozilla apt repository
@@ -37,5 +37,5 @@ Pin-Priority: 1000
 EOF
 
 ## Install Firefox
-sudo apt update --quiet -qq
-sudo apt install --quiet -qq -y firefox
+sudo apt-get update --quiet -qq
+sudo apt-get install --quiet -qq -y firefox

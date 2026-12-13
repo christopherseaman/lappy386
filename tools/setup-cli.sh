@@ -29,7 +29,7 @@ base_tools() {
   uv python install --quiet --preview-features python-install-default --default --upgrade "$PYTHON_VERSION" \
     && uv python pin --quiet --global "$PYTHON_VERSION"
 }
-# The later steps and the Neovim deploy need uv, so setup stops here without it.
+# The yt-dlp and Deno step needs uv, so setup stops here without it.
 step "Starship, uv, Python $PYTHON_VERSION" base_tools || command -v uv >/dev/null 2>&1
 
 ## yt-dlp and Deno, the JavaScript runtime yt-dlp needs for YouTube. Both come from PyPI
