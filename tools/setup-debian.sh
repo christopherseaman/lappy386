@@ -69,13 +69,12 @@ sudo apt-get full-upgrade --quiet -qq -y --allow-change-held-packages
 # CLI packages from artifacts/apt-cli.lst plus gh (its apt repo is configured here)
 # and wget (used for release downloads). Non-hypercube hosts also get the ssh server,
 # rsync (Zed self-updates, hosts/carnac/migrate-home.sh) and unar (the extract function;
-# it pulls in GNUstep and ICU). GUI hosts also get desktop fonts and x11-utils (used by
-# the ChromeOS Zed launcher).
+# it pulls in GNUstep and ICU). GUI hosts also get fontconfig and the Symbola font.
 mapfile -t APT_PACKAGES < <(grep -vE '^[[:space:]]*#|^[[:space:]]*$' "$SCRIPT_DIR/artifacts/apt-cli.lst")
 APT_PACKAGES+=(gh wget)
 [ "$HYPERCUBE" = 1 ] || APT_PACKAGES+=(openssh-server rsync unar)
 if [ "$GUI" = 1 ]; then
-  APT_PACKAGES+=(fontconfig fonts-symbola x11-utils)
+  APT_PACKAGES+=(fontconfig fonts-symbola)
 fi
 sudo apt-get install --quiet -qq -y --allow-change-held-packages "${APT_PACKAGES[@]}"
 sudo apt-get autoremove --quiet -qq -y

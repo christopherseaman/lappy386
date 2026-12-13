@@ -13,10 +13,8 @@ git-delta
 lsd
 ncdu
 openssh-client
-procps
 ripgrep
 tmux
-zoxide
 # Experimental: zsh and its two plugins are on trial, the login shell stays bash.
 zsh
 zsh-autosuggestions

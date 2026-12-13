@@ -105,9 +105,6 @@ fastfetch_greeting
 # Initialize starship prompt
 command -v starship >/dev/null && eval "$(starship init zsh)"
 
-# zoxide (smarter cd: z <dir>, zi to pick interactively)
-command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
-
 # Additional PATH entries (customize as needed)
 [[ -d "$HOME/.duckdb/cli/latest" ]] && export PATH="$HOME/.duckdb/cli/latest:$PATH"
 

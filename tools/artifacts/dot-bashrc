@@ -112,8 +112,5 @@ fastfetch_greeting
 
 eval "$(starship init bash)"
 
-# zoxide (smarter cd: z <dir>, zi to pick interactively)
-command -v zoxide >/dev/null && eval "$(zoxide init bash)"
-
 # Auto-attach to tmux session on SSH login only (skip for biscuit)
 [[ -n "$SSH_CONNECTION" ]] && [[ -z "$TMUX" ]] && [[ "$USER" != "biscuit" ]] && { tmux attach || tmux; }

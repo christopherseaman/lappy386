@@ -8,6 +8,7 @@ git-delta
 # gmp        # transitive dep (python etc. pull it in); not a top-level tool
 # handbrake  # HandBrakeCLI video transcoder; re-enable if transcoding
 # helix
+lsd
 ncdu
 neovim
 # nvm
@@ -21,6 +22,5 @@ tmux
 unar
 # transmission-cli
 # uv
-zoxide
 zsh-autosuggestions
 zsh-syntax-highlighting
