@@ -28,7 +28,7 @@ palette = "ayu_dark"
 [os]
 disabled = false
 format = "[$symbol ]($style)"
-style = "red"
+style = "light_red"
 
 [os.symbols]
 Windows = ""
@@ -55,7 +55,7 @@ RedHatEnterprise = "󱄛"
 [hostname]
 ssh_only = false
 format = "[$hostname]($style) "
-style = "red"
+style = "yellow"
 
 [hostname.aliases]
 "DEB-5670H9F-LT" = "󱔎"                   # nf-md-snake U+F150E (plissken)
@@ -82,7 +82,7 @@ style = "red"
 "unkernel" = "󰞸"                         # nf-md-corn U+F07B8
 
 [directory]
-style = "peach"
+style = "cyan"
 truncation_symbol = ".../"
 # ASCII: the default is a lock emoji, 2 cells wide.
 read_only = " ro"
@@ -150,8 +150,9 @@ vimcmd_symbol = "[❮](green)"
 
 [palettes.ayu_dark]
 red = "#d95757"
-peach = "#ff8f40"
+light_red = "#f07178"
 yellow = "#ffb454"
 green = "#aad94c"
+cyan = "#95e6cb"
 sapphire = "#59c2ff"
 lavender = "#99adbf"
