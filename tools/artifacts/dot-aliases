@@ -85,4 +85,17 @@ yank() {
   fi
 }
 
-alias bye='if [ -n "$TMUX" ]; then tmux detach -P; else exit; fi'
+alias bye='if [ -n "$TMUX" ]; then tmux detach -E "exit 42"; else exit; fi'
+
+tmux_ssh_attach() {
+  # The bye alias reserves status 42 for closing the outer login shell.
+  tmux attach
+  case $? in
+    0) return ;;
+    42) exit 0 ;;
+  esac
+  tmux
+  if [ "$?" -eq 42 ]; then
+    exit 0
+  fi
+}
