@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# Crostini's Sommelier owns the visible ChromeOS frame for X11 windows. Zed is
+# not a GTK application, so it does not publish _GTK_THEME_VARIANT itself.
+export GPUI_X11_SCALE_FACTOR=2
+export XDG_SESSION_TYPE=x11
+export ZED_WINDOW_DECORATIONS=server
+unset WAYLAND_DISPLAY
+
+ZED_EDITOR="$HOME/.local/zed.app/libexec/zed-editor"
+if [ ! -x "$ZED_EDITOR" ]; then
+  exec zed "$@"
+fi
+
+"$ZED_EDITOR" "$@" &
+ZED_PID=$!
+
+# Sommelier watches this X11 property and changes the ChromeOS frame to its
+# dark colour when it is set to "dark". Reapply it while Zed is alive so new
+# windows receive the same frame appearance.
+while kill -0 "$ZED_PID" 2>/dev/null; do
+  while read -r window_id; do
+    [ -n "$window_id" ] || continue
+    xprop -id "$window_id" -f _GTK_THEME_VARIANT 8s \
+      -set _GTK_THEME_VARIANT dark >/dev/null 2>&1 || true
+  done < <(xwininfo -root -tree 2>/dev/null | awk '/"dev.zed.Zed"/ {print $1}')
+  sleep 0.2
+done
+
+wait "$ZED_PID"
