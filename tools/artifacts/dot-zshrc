@@ -113,7 +113,11 @@ export LANG=en_US.UTF-8
 export TZ='America/Los_Angeles'
 
 # Auto-attach to tmux session on SSH login only (skip for biscuit)
-[[ -n "$SSH_CONNECTION" ]] && [[ -z "$TMUX" ]] && [[ "$USER" != "biscuit" ]] && tmux_ssh_attach
+if [[ -n "$SSH_CONNECTION" && -z "$TMUX" && "$USER" != "biscuit" ]]; then
+  # bye hangs up this shell; exiting 0 keeps ssh's status clean.
+  trap 'exit 0' HUP
+  tmux attach || tmux
+fi
 
 # History hints and as-you-type highlighting, from the Homebrew or apt packages of the
 # same names. Highlighting wraps every widget defined before it, so it loads last.

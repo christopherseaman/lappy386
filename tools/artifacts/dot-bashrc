@@ -113,4 +113,8 @@ fastfetch_greeting
 eval "$(starship init bash)"
 
 # Auto-attach to tmux session on SSH login only (skip for biscuit)
-[[ -n "$SSH_CONNECTION" ]] && [[ -z "$TMUX" ]] && [[ "$USER" != "biscuit" ]] && tmux_ssh_attach
+if [[ -n "$SSH_CONNECTION" && -z "$TMUX" && "$USER" != "biscuit" ]]; then
+  # bye hangs up this shell; exiting 0 keeps ssh's status clean.
+  trap 'exit 0' HUP
+  tmux attach || tmux
+fi
