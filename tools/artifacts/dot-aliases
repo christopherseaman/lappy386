@@ -18,13 +18,17 @@ fastfetch_greeting() {
 alias sup="sudo apt update && sudo apt full-upgrade -y --allow-change-held-packages && sudo apt autoremove -y"
 
 # ls aliases
-if command -v lsd &>/dev/null; then
-  alias ls=lsd
-  alias tree='lsd --tree'
+if command -v eza &>/dev/null; then
+  alias ls='eza --icons=auto'
+  alias tree='eza --tree --icons=auto'
+  # eza has no -C, and newer versions read a path after a bare -F as its value.
+  alias ll='ls -alg --classify=auto'
+  alias l='ls --classify=auto'
+else
+  alias ll='ls -alF'
+  alias l='ls -CF'
 fi
-alias ll='ls -alF'
 alias la='ls -A'
-alias l='ls -CF'
 
 if command -v rg &>/dev/null; then
   alias rg='rg --smart-case'

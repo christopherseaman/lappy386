@@ -6,11 +6,11 @@ bat
 build-essential
 ca-certificates
 curl
+eza
 fd-find
 fzf
 git
 git-delta
-lsd
 ncdu
 openssh-client
 ripgrep
