@@ -89,4 +89,5 @@ yank() {
   fi
 }
 
-alias bye='if [ -n "$TMUX" ]; then tmux detach -P; else exit; fi'
+# Same hangup as detach -P, without its "[detached and SIGHUP]" message.
+alias bye='if [ -n "$TMUX" ]; then tmux detach -E "kill -HUP \$PPID"; else exit; fi'
