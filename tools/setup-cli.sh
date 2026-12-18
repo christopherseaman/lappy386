@@ -34,9 +34,20 @@ step "Starship, uv, Python $PYTHON_VERSION" base_tools || command -v uv >/dev/nu
 
 ## yt-dlp and Deno, the JavaScript runtime yt-dlp needs for YouTube. Both come from PyPI
 ## through uv on every host; --upgrade keeps them current on each run.
+install_media_tool() {
+  local executable=$1 requirement=$2 tool_dir bin_dir launcher
+  tool_dir=$(uv tool dir) && bin_dir=$(uv tool dir --bin) || return 1
+  launcher="$bin_dir/$executable"
+  # uv refuses to install over its own orphaned launcher after a tool environment disappears.
+  if [[ -L "$launcher" && ! -e "$launcher" &&
+        $(readlink "$launcher") == "$tool_dir/$executable/bin/$executable" ]]; then
+    unlink "$launcher" || return 1
+  fi
+  uv tool install --quiet --upgrade "$requirement"
+}
 media_tools() {
-  uv tool install --quiet --upgrade deno \
-    && uv tool install --quiet --upgrade "yt-dlp[default]" \
+  install_media_tool deno deno \
+    && install_media_tool yt-dlp "yt-dlp[default]" \
     && mkdir -p ~/.config/yt-dlp && cp artifacts/dot-config-yt-dlp ~/.config/yt-dlp/config
 }
 step "yt-dlp, Deno" media_tools || true
